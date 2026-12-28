@@ -69,10 +69,16 @@ export class HomeScene extends Phaser.Scene {
 
     // 1. Tileset & Tilemap Rumah
     ensureHomeTileset(this);
-    this.tilemapManager = new TilemapManager(this).load(
+    this.tilemapManager = new TilemapManager(this).build(
       'map_rumah_pemain',
       'tileset_rumah_pemain',
       'tileset_rumah_pemain',
+    );
+    this.physics.world.setBounds(
+      0,
+      0,
+      this.tilemapManager.worldWidth,
+      this.tilemapManager.worldHeight,
     );
     this.collisionManager = new CollisionManager(this);
     this.depthSortManager = new DepthSortManager();
@@ -93,7 +99,7 @@ export class HomeScene extends Phaser.Scene {
     this.collisionManager.bindEntity(this.player.physicsAnchor, this.tilemapManager.layers.collision);
     this.depthSortManager.register({
       getFootY: () => this.player.getFootY(),
-      setDepth: (d) => this.player.setDepth(d),
+      setDepth: (d) => this.player.visual.setDepth(d),
     });
 
     gameState.setRuntimeSystems({
@@ -168,6 +174,7 @@ export class HomeScene extends Phaser.Scene {
 
     this._unsubs = [
       eventBus.on(EVENTS.RETURN_TO_TITLE, () => this._returnToTitle()),
+      eventBus.on(EVENTS.EQUIPMENT_UPDATED, () => this.player?.syncEquipmentVisuals()),
       eventBus.on(EVENTS.HOME_UPDATED, () => {
         this._rebuildFurnitureVisuals();
         this._refreshGardenVisuals();
@@ -339,18 +346,18 @@ export class HomeScene extends Phaser.Scene {
     eventBus.emit(EVENTS.HOME_ACTIVITY_OPEN, { tab: t.kind });
   }
 
-  update(time, delta) {
+  update(_time, delta) {
     if (this._isTransitioning) return;
 
     if (this.dayNightWeather) {
       this.dayNightWeather.update(delta);
+      this.atmosphereManager?.update(delta, this.dayNightWeather.getSnapshot());
     }
-    this.atmosphereManager?.update(delta);
 
-    this.player.update(delta, time);
+    this.player.update(delta);
     this._updateInteractionPrompt();
 
-    if (!gameState.isAnyModalOpen() && this.player.input.consumeInteract()) {
+    if (!gameState.isAnyModalOpen() && this.player.input.isInteractJustPressed()) {
       this._tryInteract();
     }
 
@@ -397,6 +404,7 @@ export class HomeScene extends Phaser.Scene {
     this.atmosphereManager?.destroy();
     this.player?.destroy();
     this.collisionManager?.destroy();
+    this.tilemapManager?.destroy();
     this.depthSortManager?.clear();
     if (this.promptText && this.promptText.scene) this.promptText.destroy();
   }
