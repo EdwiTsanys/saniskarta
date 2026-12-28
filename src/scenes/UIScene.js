@@ -4,6 +4,7 @@ import { eventBus } from '../core/EventBus.js';
 import { gameState } from '../core/GameState.js';
 import { BossBarUI } from '../ui/hud/BossBarUI.js';
 import { CombatHUD } from '../ui/hud/CombatHUD.js';
+import { TouchControlsHUD } from '../ui/hud/TouchControlsHUD.js';
 import { WorldInfoHUD } from '../ui/hud/WorldInfoHUD.js';
 import { CharacterMenuUI } from '../ui/menus/CharacterMenuUI.js';
 import { CraftForgeUI } from '../ui/menus/CraftForgeUI.js';
@@ -28,7 +29,8 @@ export class UIScene extends Phaser.Scene {
   }
 
   create() {
-    this.worldInfoHUD = new WorldInfoHUD(this);
+    this.touchControlsHUD = new TouchControlsHUD(this);
+    this.worldInfoHUD = new WorldInfoHUD(this, () => this.touchControlsHUD?.refreshVisibility());
     this.combatHUD = new CombatHUD(this);
     this.bossBarUI = new BossBarUI(this);
     this.settingsUI = new SettingsUI(this);
@@ -85,6 +87,7 @@ export class UIScene extends Phaser.Scene {
   }
 
   update(_time, delta) {
+    this.worldInfoHUD?.update(delta);
     if (this.dialogueUI?.isOpen) {
       this.dialogueUI.update(delta);
     }
@@ -195,6 +198,7 @@ export class UIScene extends Phaser.Scene {
     this.bossBarUI?.destroy();
     this.combatHUD?.destroy();
     this.worldInfoHUD?.destroy();
+    this.touchControlsHUD?.destroy();
     this.settingsUI?.destroy();
     this.characterMenuUI?.destroy();
     this.inventoryUI?.destroy();
@@ -207,6 +211,7 @@ export class UIScene extends Phaser.Scene {
     this.bossBarUI = null;
     this.combatHUD = null;
     this.worldInfoHUD = null;
+    this.touchControlsHUD = null;
     this.settingsUI = null;
     this.characterMenuUI = null;
     this.inventoryUI = null;

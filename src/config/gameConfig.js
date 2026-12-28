@@ -16,6 +16,9 @@ export function createGameConfig(scenes) {
     pixelArt: true,
     antialias: false,
     roundPixels: true,
+    input: {
+      activePointers: 3,
+    },
     scale: {
       mode: Phaser.Scale.FIT,
       autoCenter: Phaser.Scale.CENTER_BOTH,

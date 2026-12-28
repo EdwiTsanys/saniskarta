@@ -599,6 +599,12 @@ export const id = {
     },
   },
   time: { morning: 'Pagi', noon: 'Siang', evening: 'Sore', night: 'Malam' },
+  hud: {
+    journalPreviewTitle: 'Jurnal Penemuan',
+    journalPreviewSub: 'Penemuan: {found}/{total} • Klik untuk buka',
+    touchEnabledToast: 'Kontrol Analog & Sentuh (HP) aktif.',
+    touchDisabledToast: 'Kontrol Analog & Sentuh disembunyikan.',
+  },
   stats: { vit: 'Raga', str: 'Tenaga', agi: 'Ketangkasan', spr: 'Daya', end: 'Stamina' },
   currencies: { keping: 'Keping', serpihan_daya: 'Serpihan Daya' },
   defaults: { playerName: 'Raka' },

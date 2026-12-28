@@ -599,6 +599,12 @@ export const en = {
     },
   },
   time: { morning: 'Morning', noon: 'Noon', evening: 'Evening', night: 'Night' },
+  hud: {
+    journalPreviewTitle: 'Discovery Journal',
+    journalPreviewSub: 'Discovered: {found}/{total} • Click to open',
+    touchEnabledToast: 'Virtual Analog & Touch Controls enabled.',
+    touchDisabledToast: 'Virtual Analog & Touch Controls hidden.',
+  },
   stats: { vit: 'Vitality', str: 'Strength', agi: 'Agility', spr: 'Spirit', end: 'Endurance' },
   currencies: { keping: 'Keping', serpihan_daya: 'Daya Shards' },
   defaults: { playerName: 'Raka' },

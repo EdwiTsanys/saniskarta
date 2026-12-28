@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { VIEWPORT } from '../../config/constants.js';
 import { gameState } from '../../core/GameState.js';
+import { virtualInput } from '../../core/VirtualInputState.js';
 
 /**
  * Membaca seluruh input gerak, pertarungan, interaksi, dan Quick-Use Consumable (1-4).
@@ -39,8 +40,12 @@ export class PlayerInput {
 
     this._onPointerDown = (pointer) => {
       if (this.isBlocked()) return;
-      if (pointer.button !== 0) return;
-      if (pointer.y > VIEWPORT.HEIGHT - 98) return;
+      if (pointer.button !== 0 && !pointer.wasTouch) return;
+      // Jangan memicu serangan dunia saat menyentuh area HUD (atas, kiri Mini-Map/Quest, bawah, atau kontrol sentuh)
+      if (pointer.y < 92 || pointer.y > VIEWPORT.HEIGHT - 112) return;
+      if (pointer.x < 220 && pointer.y < 185) return;
+      if (virtualInput.touchEnabled && (pointer.x < 195 || pointer.x > VIEWPORT.WIDTH - 210)) return;
+      if (virtualInput.pointerConsumedByHud) return;
       this._mouseAttackDown = true;
     };
 
@@ -77,30 +82,34 @@ export class PlayerInput {
       x *= Math.SQRT1_2;
       y *= Math.SQRT1_2;
     }
+    if (x === 0 && y === 0 && (virtualInput.moveX !== 0 || virtualInput.moveY !== 0)) {
+      return { x: virtualInput.moveX, y: virtualInput.moveY };
+    }
     return { x, y };
   }
 
   isAttackHeld() {
     if (this.isBlocked()) return false;
-    return this.keys.attack.isDown || this._mouseAttackDown;
+    return this.keys.attack.isDown || this._mouseAttackDown || virtualInput.attackHeld;
   }
 
   isDodgeJustPressed() {
     if (this.isBlocked()) return false;
     return (
       Phaser.Input.Keyboard.JustDown(this.keys.dodgeSpace) ||
-      Phaser.Input.Keyboard.JustDown(this.keys.dodgeShift)
+      Phaser.Input.Keyboard.JustDown(this.keys.dodgeShift) ||
+      virtualInput.consumeDodge()
     );
   }
 
   isSwapWeaponJustPressed() {
     if (this.isBlocked()) return false;
-    return Phaser.Input.Keyboard.JustDown(this.keys.swapWeapon);
+    return Phaser.Input.Keyboard.JustDown(this.keys.swapWeapon) || virtualInput.consumeSwapWeapon();
   }
 
   isInteractJustPressed() {
     if (this.isBlocked()) return false;
-    return Phaser.Input.Keyboard.JustDown(this.keys.interact);
+    return Phaser.Input.Keyboard.JustDown(this.keys.interact) || virtualInput.consumeInteract();
   }
 
   getSkillJustPressedIndex() {
@@ -108,7 +117,7 @@ export class PlayerInput {
     if (Phaser.Input.Keyboard.JustDown(this.keys.skill0)) return 0;
     if (Phaser.Input.Keyboard.JustDown(this.keys.skill1)) return 1;
     if (Phaser.Input.Keyboard.JustDown(this.keys.skill2)) return 2;
-    return -1;
+    return virtualInput.consumeSkillIndex();
   }
 
   getQuickSlotJustPressedIndex() {
