@@ -5,6 +5,7 @@ import { i18n } from '../../core/LocalizationManager.js';
 import { getAnyItemDef } from '../../data/itemRegistry.js';
 import { SHOP_CATALOG, SHOP_CATEGORIES } from '../../data/shop.js';
 import { shopSystem } from '../../systems/ShopSystem.js';
+import { drawItemIcon } from '../components/ItemIconDrawer.js';
 import { PixelButton } from '../components/PixelButton.js';
 
 const PAGE_SIZE = 6;
@@ -236,18 +237,20 @@ export class ShopUI {
       card.setStrokeStyle(1, canAfford ? PALETTE.WOOD_BORDER : 0x455956);
       this.contentGroup.add(card);
 
-      // Ikon warna item
-      const swatch = this.scene.add.rectangle(left + 16, y + 21, 20, 20, def.iconColor || 0xc9a152);
-      swatch.setStrokeStyle(1, 0xf3ead3);
-      this.contentGroup.add(swatch);
+      // Bingkai + Ikon pixel-art item asli
+      const iconBox = this.scene.add.rectangle(left + 18, y + 21, 28, 28, 0x0f1a19, 0.95);
+      iconBox.setStrokeStyle(1, 0x4b5e5a);
+      const iconG = this.scene.add.graphics();
+      drawItemIcon(iconG, left + 18, y + 21, def);
+      this.contentGroup.add([iconBox, iconG]);
 
       const rarityHex = RARITY_COLORS[def.rarity] || '#f3ead3';
       const titleLine = `${i18n.t(def.nameKey)}${entry.qty > 1 ? ` ×${entry.qty}` : ''}`;
-      this._addText(left + 34, y + 5, titleLine, { bold: true, color: rarityHex, fontSize: '12px' });
-      this._addText(left + 34, y + 22, i18n.t(def.descKey), {
+      this._addText(left + 40, y + 5, titleLine, { bold: true, color: rarityHex, fontSize: '12px' });
+      this._addText(left + 40, y + 22, i18n.t(def.descKey), {
         color: '#c9be9f',
         fontSize: '9px',
-        wrap: 430,
+        wrap: 425,
       });
 
       this._addText(left + 480, y + 14, `${i18n.t('shop.ownedLabel')}: ${owned}`, {
@@ -317,26 +320,22 @@ export class ShopUI {
       card.setStrokeStyle(1, 0x526b66);
       this.contentGroup.add(card);
 
-      const swatch = this.scene.add.rectangle(
-        left + 16,
-        y + 21,
-        20,
-        20,
-        item.def.iconColor || 0xc9a152,
-      );
-      swatch.setStrokeStyle(1, 0xf3ead3);
-      this.contentGroup.add(swatch);
+      const iconBox = this.scene.add.rectangle(left + 18, y + 21, 28, 28, 0x0f1a19, 0.95);
+      iconBox.setStrokeStyle(1, 0x4b5e5a);
+      const iconG = this.scene.add.graphics();
+      drawItemIcon(iconG, left + 18, y + 21, item.def);
+      this.contentGroup.add([iconBox, iconG]);
 
       const rarityHex = RARITY_COLORS[item.def.rarity] || '#f3ead3';
       const forgeSuffix = item.forgeLevel > 0 ? ` +${item.forgeLevel}` : '';
       const qtySuffix = item.qty > 1 ? ` ×${item.qty}` : '';
-      this._addText(left + 34, y + 6, `${i18n.t(item.def.nameKey)}${forgeSuffix}${qtySuffix}`, {
+      this._addText(left + 40, y + 6, `${i18n.t(item.def.nameKey)}${forgeSuffix}${qtySuffix}`, {
         bold: true,
         color: rarityHex,
         fontSize: '12px',
       });
       this._addText(
-        left + 34,
+        left + 40,
         y + 23,
         `${i18n.t('shop.sellPriceEach')}: +${item.unitPrice} ${i18n.t('currencies.keping')}`,
         { color: '#f4c96b', fontSize: '10px' },

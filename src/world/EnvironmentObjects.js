@@ -94,13 +94,14 @@ export class EnvironmentObjects {
     this._swayTargets = [];
     this._lanternGlows = [];
     this._waterShimmers = [];
-    this._waterShimmerG = scene.add.graphics().setDepth(4);
+    // Depth 1.5 berada di atas layer water (1) tetapi di bawah jembatan/dermaga pada layer paths (2)
+    this._waterShimmerG = scene.add.graphics().setDepth(1.5);
     this._animTime = 0;
 
     this._unsubLang = eventBus.on(EVENTS.LANGUAGE_CHANGED, () => this._refreshLabels());
   }
 
-  populate(objectRecords, waterLayer = null) {
+  populate(objectRecords, waterLayer = null, pathsLayer = null) {
     let idx = 0;
     for (const rec of objectRecords) {
       idx += 1;
@@ -172,15 +173,18 @@ export class EnvironmentObjects {
     }
 
     if (waterLayer) {
-      this._initWaterShimmers(waterLayer);
+      this._initWaterShimmers(waterLayer, pathsLayer);
     }
     this._spawnAmbientFireflies();
   }
 
-  _initWaterShimmers(waterLayer) {
+  _initWaterShimmers(waterLayer, pathsLayer = null) {
     const tiles = [];
     waterLayer.forEachTile((t) => {
       if (t && t.index > 0) {
+        // Lewati tile air yang tertutup jembatan/dermaga agar tidak ada kilau air di atas papan
+        const overPath = pathsLayer?.getTileAt(t.x, t.y);
+        if (overPath && overPath.index > 0) return;
         tiles.push({ x: t.getCenterX(), y: t.getCenterY() });
       }
     });

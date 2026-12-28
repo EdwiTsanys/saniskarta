@@ -11,6 +11,7 @@ import {
   HOME_UPGRADE_TIERS,
   PROCESSING_RECIPES,
 } from '../../data/lifeActivities.js';
+import { drawItemIcon } from '../components/ItemIconDrawer.js';
 import { PixelButton } from '../components/PixelButton.js';
 
 const TABS = ['cooking', 'chest', 'garden', 'processing', 'rest', 'decor', 'showcase', 'upgrade'];
@@ -244,20 +245,30 @@ export class HomeActivityUI {
     this._addText(left, y, i18n.t('home.cookingDesc'), { color: '#c9be9f', fontSize: '11px' });
     y += 24;
 
-    for (const r of COOKING_RECIPES) {
+    for (const r of COOKING_RECIPES.slice(0, 6)) {
       const check = rt.homeLifeSystem.canCook(r.id, rt.inventory);
-      const card = this.scene.add.rectangle(480, y + 24, 730, 52, 0x182624, 0.92);
+      const outDef = getAnyItemDef(r.resultItemId);
+      const card = this.scene.add.rectangle(480, y + 21, 730, 44, 0x182624, 0.92);
       card.setStrokeStyle(1, check.ok ? PALETTE.DAYA_CYAN : 0x455956);
       this.contentGroup.add(card);
 
-      this._addText(left + 10, y + 5, `${i18n.t(r.nameKey)} (×${r.resultQty})`, {
+      if (outDef) {
+        const iconBox = this.scene.add.rectangle(left + 20, y + 21, 28, 28, 0x0f1a19, 0.95);
+        iconBox.setStrokeStyle(1, 0x4b5e5a);
+        const iconG = this.scene.add.graphics();
+        drawItemIcon(iconG, left + 20, y + 21, outDef);
+        this.contentGroup.add([iconBox, iconG]);
+      }
+
+      this._addText(left + 42, y + 3, `${i18n.t(r.nameKey)} (×${r.resultQty})`, {
         bold: true,
         color: '#f4c96b',
+        fontSize: '11px',
       });
-      this._addText(left + 10, y + 22, i18n.t(r.descKey), {
-        fontSize: '10px',
+      this._addText(left + 42, y + 17, i18n.t(r.descKey), {
+        fontSize: '9px',
         color: '#c9be9f',
-        wrap: 480,
+        wrap: 465,
       });
 
       const ingStr = r.ingredients
@@ -267,16 +278,16 @@ export class HomeActivityUI {
           return `${def ? i18n.t(def.nameKey) : ing.itemId} ${have}/${ing.qty}`;
         })
         .join('  •  ');
-      this._addText(left + 10, y + 36, ingStr, {
-        fontSize: '10px',
+      this._addText(left + 42, y + 30, ingStr, {
+        fontSize: '9px',
         color: check.ok ? '#8fd14f' : '#e08989',
       });
 
       this._addBtn(
         780,
-        y + 24,
+        y + 21,
         112,
-        28,
+        26,
         i18n.t('home.cookBtn'),
         () => {
           const res = rt.homeLifeSystem.cookRecipe(r.id, rt.inventory);
@@ -295,7 +306,7 @@ export class HomeActivityUI {
           this._renderBody();
         },
       );
-      y += 60;
+      y += 49;
     }
   }
 
@@ -314,7 +325,12 @@ export class HomeActivityUI {
       const y = 160 + idx * 36;
       const def = getAnyItemDef(it.itemId);
       const name = def ? i18n.t(def.nameKey) : it.itemId;
-      this._addText(left, y + 4, `${name} ×${it.qty}`, { fontSize: '11px' });
+      if (def) {
+        const iconG = this.scene.add.graphics();
+        drawItemIcon(iconG, left + 12, y + 10, def);
+        this.contentGroup.add(iconG);
+      }
+      this._addText(left + 28, y + 4, `${name} ×${it.qty}`, { fontSize: '11px' });
       this._addBtn(left + 295, y + 10, 108, 24, i18n.t('home.depositBtn'), () => {
         rt.homeLifeSystem.depositToChest(it.itemId, 1, rt.inventory);
         gameState.persistRuntime();
@@ -330,7 +346,12 @@ export class HomeActivityUI {
       const y = 160 + idx * 36;
       const def = getAnyItemDef(it.itemId);
       const name = def ? i18n.t(def.nameKey) : it.itemId;
-      this._addText(right, y + 4, `${name} ×${it.qty}`, { fontSize: '11px', color: '#a8f0e2' });
+      if (def) {
+        const iconG = this.scene.add.graphics();
+        drawItemIcon(iconG, right + 12, y + 10, def);
+        this.contentGroup.add(iconG);
+      }
+      this._addText(right + 28, y + 4, `${name} ×${it.qty}`, { fontSize: '11px', color: '#a8f0e2' });
       this._addBtn(right + 285, y + 10, 108, 24, i18n.t('home.withdrawBtn'), () => {
         const res = rt.homeLifeSystem.withdrawFromChest(idx, 1, rt.inventory);
         if (!res.ok) {
@@ -696,33 +717,58 @@ export class HomeActivityUI {
       const col = idx % 2;
       const row = Math.floor(idx / 2);
       const cx = 295 + col * 370;
-      const cy = 225 + row * 126;
+      const cy = 200 + row * 94;
 
-      const card = this.scene.add.rectangle(cx, cy, 345, 108, 0x182624, 0.94);
+      const card = this.scene.add.rectangle(cx, cy, 345, 84, 0x182624, 0.94);
       card.setStrokeStyle(2, entry.unlocked ? entry.color : 0x3b4a48);
       this.contentGroup.add(card);
 
-      const badge = this.scene.add.circle(cx - 135, cy, 20, entry.unlocked ? entry.color : 0x263331);
-      badge.setStrokeStyle(2, entry.unlocked ? 0xf3ead3 : 0x455956);
+      const badge = this.scene.add.rectangle(cx - 135, cy, 36, 36, 0x0f1a19, 0.95);
+      badge.setStrokeStyle(2, entry.unlocked ? entry.color : 0x455956);
       this.contentGroup.add(badge);
 
+      const iconG = this.scene.add.graphics();
+      if (entry.unlocked) {
+        const relicDef = entry.kind === 'relic' ? getAnyItemDef(entry.id) : null;
+        if (relicDef) {
+          drawItemIcon(iconG, cx - 135, cy, relicDef);
+        } else {
+          // Ikon Trofi Tanduk Maheswara Watu pixel-art
+          const tx = cx - 135;
+          const ty = cy;
+          iconG.fillStyle(0xf4c96b, 1);
+          iconG.fillRect(tx - 6, ty + 5, 12, 4);
+          iconG.fillRect(tx - 4, ty - 2, 8, 7);
+          iconG.fillStyle(0xf3ead3, 1);
+          iconG.fillRect(tx - 11, ty - 7, 5, 4);
+          iconG.fillRect(tx - 8, ty - 4, 4, 4);
+          iconG.fillRect(tx + 6, ty - 7, 5, 4);
+          iconG.fillRect(tx + 4, ty - 4, 4, 4);
+          iconG.fillStyle(0x4de1c1, 1);
+          iconG.fillRect(tx - 2, ty - 1, 4, 3);
+        }
+      } else {
+        this._addText(cx - 135, cy, '?', { originX: 0.5, originY: 0.5, bold: true, color: '#5f6e6b', fontSize: '16px' });
+      }
+      this.contentGroup.add(iconG);
+
       this._addText(
-        cx - 102,
-        cy - 34,
+        cx - 106,
+        cy - 30,
         entry.unlocked ? i18n.t(entry.nameKey) : '???',
-        { bold: true, color: entry.unlocked ? '#f4c96b' : '#7c8a87', fontSize: '13px' },
+        { bold: true, color: entry.unlocked ? '#f4c96b' : '#7c8a87', fontSize: '12px' },
       );
       this._addText(
-        cx - 102,
+        cx - 106,
         cy - 12,
         entry.unlocked ? i18n.t(entry.descKey) : i18n.t('home.showcaseLocked'),
-        { color: '#c9be9f', fontSize: '10px', wrap: 260 },
+        { color: '#c9be9f', fontSize: '9px', wrap: 264 },
       );
       this._addText(
-        cx - 102,
-        cy + 30,
+        cx - 106,
+        cy + 22,
         entry.unlocked ? `★ ${i18n.t('home.showcaseDisplayed')}` : i18n.t('home.showcaseNotOwned'),
-        { color: entry.unlocked ? '#4de1c1' : '#7c8a87', fontSize: '10px', bold: true },
+        { color: entry.unlocked ? '#4de1c1' : '#7c8a87', fontSize: '9px', bold: true },
       );
     });
   }

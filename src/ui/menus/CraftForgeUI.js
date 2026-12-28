@@ -6,6 +6,7 @@ import { i18n } from '../../core/LocalizationManager.js';
 import { getAnyItemDef } from '../../data/itemRegistry.js';
 import { getForgeRequirements } from '../../data/recipes.js';
 import { craftingForgeSystem } from '../../systems/CraftingForgeSystem.js';
+import { drawItemIcon } from '../components/ItemIconDrawer.js';
 import { PixelButton } from '../components/PixelButton.js';
 
 const ROWS_PER_PAGE = 8;
@@ -99,7 +100,8 @@ export class CraftForgeUI {
     for (let i = 0; i < ROWS_PER_PAGE; i += 1) {
       const ry = top + 102 + i * 30;
       const bg = scene.add.graphics();
-      const label = scene.add.text(left + 30, ry + 7, '', {
+      const iconG = scene.add.graphics();
+      const label = scene.add.text(left + 50, ry + 7, '', {
         fontFamily: 'Courier New, monospace',
         fontSize: '11px',
         fontStyle: 'bold',
@@ -123,7 +125,7 @@ export class CraftForgeUI {
         }
       });
 
-      this.rowViews.push({ ry, left, bg, label, tag, hit });
+      this.rowViews.push({ ry, left, bg, iconG, label, tag, hit });
     }
 
     this.btnPrevPage = new PixelButton(scene, {
@@ -155,20 +157,22 @@ export class CraftForgeUI {
 
     // Panel Detail Kanan
     const dx = left + 374;
-    this.detailName = scene.add.text(dx, top + 98, '', {
+    this.detailIconG = scene.add.graphics();
+    this.detailName = scene.add.text(dx + 40, top + 100, '', {
       fontFamily: 'Courier New, monospace',
-      fontSize: '15px',
+      fontSize: '14px',
       fontStyle: 'bold',
       color: '#f4c96b',
-      wordWrap: { width: 304 },
+      wordWrap: { width: 264 },
     });
-    this.detailDesc = scene.add.text(dx, top + 124, '', {
+    this.detailDesc = scene.add.text(dx, top + 132, '', {
       fontFamily: 'Courier New, monospace',
       fontSize: '11px',
       color: '#c9be9f',
       wordWrap: { width: 304 },
       lineSpacing: 4,
     });
+    this._detailIconOrigin = { x: dx + 16, y: top + 111 };
     this.materialsHeader = scene.add.text(dx, top + 184, '', {
       fontFamily: 'Courier New, monospace',
       fontSize: '12px',
@@ -216,9 +220,10 @@ export class CraftForgeUI {
       this.currencyText,
       this.btnTabCraft.container,
       this.btnTabForge.container,
-      ...this.rowViews.flatMap((r) => [r.bg, r.label, r.tag, r.hit]),
+      ...this.rowViews.flatMap((r) => [r.bg, r.iconG, r.label, r.tag, r.hit]),
       this.btnPrevPage.container,
       this.btnNextPage.container,
+      this.detailIconG,
       this.detailName,
       this.detailDesc,
       this.materialsHeader,
@@ -293,6 +298,7 @@ export class CraftForgeUI {
       const item = slice[i];
       const globalIdx = this.page * ROWS_PER_PAGE + i;
       row.bg.clear();
+      row.iconG.clear();
 
       if (!item) {
         row.label.setVisible(false);
@@ -309,6 +315,7 @@ export class CraftForgeUI {
       if (this.activeTab === 'craft') {
         const outDef = getAnyItemDef(item.outputId);
         const check = craftingForgeSystem.canCraft(item.id, inventory, economy);
+        drawItemIcon(row.iconG, row.left + 34, row.ry + 13, outDef);
         row.label
           .setText(`${i18n.t(outDef.nameKey)}${item.outputQty > 1 ? ` ×${item.outputQty}` : ''}`)
           .setColor(RARITY_COLORS[outDef.rarity] || '#f3ead3')
@@ -319,6 +326,7 @@ export class CraftForgeUI {
           .setVisible(true);
       } else {
         const plus = item.forgeLevel > 0 ? ` +${item.forgeLevel}` : '';
+        drawItemIcon(row.iconG, row.left + 34, row.ry + 13, item.def);
         row.label
           .setText(`${i18n.t(item.def.nameKey)}${plus}`)
           .setColor(RARITY_COLORS[item.def.rarity] || '#f3ead3')
@@ -344,6 +352,7 @@ export class CraftForgeUI {
     const selected = this._currentList[this.selectedIdx];
     this.materialsHeader.setText(i18n.t('menus.craft.materialsLabel'));
 
+    this.detailIconG.clear();
     if (!selected) {
       this.detailName.setText('');
       this.detailDesc.setText(i18n.t('menus.craft.noForgeable'));
@@ -354,6 +363,15 @@ export class CraftForgeUI {
     }
 
     this.btnExecute.setVisible(true);
+    const activeDef = this.activeTab === 'craft' ? getAnyItemDef(selected.outputId) : selected.def;
+    if (activeDef && this._detailIconOrigin) {
+      const { x: ix, y: iy } = this._detailIconOrigin;
+      this.detailIconG.fillStyle(0x101c1a, 1);
+      this.detailIconG.fillRect(ix - 15, iy - 15, 30, 30);
+      this.detailIconG.lineStyle(1, PALETTE.WOOD_BORDER, 0.9);
+      this.detailIconG.strokeRect(ix - 15, iy - 15, 30, 30);
+      drawItemIcon(this.detailIconG, ix, iy, activeDef);
+    }
 
     if (this.activeTab === 'craft') {
       const outDef = getAnyItemDef(selected.outputId);

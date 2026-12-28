@@ -5,6 +5,7 @@ import { i18n } from '../../core/LocalizationManager.js';
 import { virtualInput } from '../../core/VirtualInputState.js';
 import { getEquipmentDef } from '../../data/equipment.js';
 import { getSkillById } from '../../data/skills.js';
+import { drawItemIcon } from '../components/ItemIconDrawer.js';
 import { ensureCombatTextures } from '../../entities/player/WeaponVisualGenerator.js';
 
 const WEAPON_ICON_KEYS = {
@@ -247,11 +248,11 @@ export class CombatHUD {
       return { idx, x: sx, y: dockY, bg, keyText, costText, nameText, cdText, hit };
     });
 
-    // 4 Slot Quick-Use Consumable (1-4)
+    // 4 Slot Quick-Use Consumable (1-4) — memakai ikon pixel-art asli (botol jamu/cangkir/mangkuk)
     this.quickSlotViews = [0, 1, 2, 3].map((idx) => {
       const sx = startX + 382 + idx * 42;
       const bg = this.scene.add.graphics();
-      const swatch = this.scene.add.rectangle(sx + 19, dockY + 1, 13, 13, 0xf4c96b).setVisible(false);
+      const iconG = this.scene.add.graphics();
       const keyBadge = this.scene.add.text(sx + 3, dockY - 18, `[${idx + 1}]`, {
         fontFamily: 'Courier New, monospace',
         fontSize: '8px',
@@ -274,8 +275,8 @@ export class CombatHUD {
         eventBus.emit(EVENTS.PLAYER_USE_QUICK_SLOT, { slotIndex: idx });
       });
 
-      this.root.add([bg, swatch, keyBadge, qtyText, hit]);
-      return { idx, x: sx, y: dockY, bg, swatch, keyBadge, qtyText, hit };
+      this.root.add([bg, iconG, keyBadge, qtyText, hit]);
+      return { idx, x: sx, y: dockY, bg, iconG, keyBadge, qtyText, hit };
     });
   }
 
@@ -381,11 +382,11 @@ export class CombatHUD {
       view.bg.lineStyle(1, hasStock ? PALETTE.STAMINA_GREEN : PALETTE.WOOD_BORDER, hasStock ? 0.9 : 0.45);
       view.bg.strokeRect(view.x, view.y - 20, 38, 40);
 
+      view.iconG.clear();
       if (hasStock) {
-        view.swatch.setFillStyle(q.def.iconColor ?? 0xf4c96b).setVisible(true);
+        drawItemIcon(view.iconG, view.x + 19, view.y + 1, q.def);
         view.qtyText.setText(`×${q.qty}`).setVisible(true);
       } else {
-        view.swatch.setVisible(false);
         view.qtyText.setVisible(false);
       }
     }

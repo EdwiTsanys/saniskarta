@@ -32,8 +32,9 @@ export class TilemapManager {
     const tileset = this.map.addTilesetImage(tilesetName, tilesetTextureKey, 16, 16, 0, 0);
 
     this.layers.ground = this.map.createLayer('ground', tileset, 0, 0)?.setDepth(0);
-    this.layers.paths = this.map.createLayer('paths', tileset, 0, 0)?.setDepth(1);
-    this.layers.water = this.map.createLayer('water', tileset, 0, 0)?.setDepth(2);
+    // Air sungai/laut berada di bawah layer paths agar jembatan bambu & dermaga kayu tampil utuh di atas air!
+    this.layers.water = this.map.createLayer('water', tileset, 0, 0)?.setDepth(1);
+    this.layers.paths = this.map.createLayer('paths', tileset, 0, 0)?.setDepth(2);
     this.layers.decor = this.map.createLayer('decor', tileset, 0, 0)?.setDepth(3);
     this.layers.collision = this.map.createLayer('collision', tileset, 0, 0)?.setVisible(false);
 

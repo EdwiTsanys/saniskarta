@@ -96,7 +96,11 @@ export class WorldScene extends Phaser.Scene {
       this.depthSortManager,
     );
     const mapObjects = this.tilemapManager.getObjectsByTypes(['structure', 'landmark', 'prop']);
-    this.environmentObjects.populate(mapObjects, this.tilemapManager.layers.water);
+    this.environmentObjects.populate(
+      mapObjects,
+      this.tilemapManager.layers.water,
+      this.tilemapManager.layers.paths,
+    );
 
     const prasastiObj = mapObjects.find((o) => o.name === this.regionDef.prasastiId);
     this.prasastiPoint = prasastiObj
