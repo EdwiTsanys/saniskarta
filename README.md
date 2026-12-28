@@ -1,10 +1,35 @@
 # SANISKARA
 
-Game browser 2D Pixel-Art **Action-Adventure RPG** bernuansa fantasi Indonesia/Nusantara, dibangun dengan **Phaser 3**, **Vite**, dan **JavaScript ES Modules**.
+**SANISKARA** adalah game browser 2D Pixel-Art **Action-Adventure RPG** bernuansa fantasi Indonesia/Nusantara yang dapat dimainkan di **Desktop** maupun **Perangkat Mobile (Touch & Virtual Analog)**.
 
-## Dokumentasi
-- Master GDD (Tahap 1–12, Keputusan #01–#20): `docs/SANISKARA_GDD.md`
-- Roadmap Prompt Implementasi (Fase 1–8): `docs/IMPLEMENTATION_PROMPTS.md`
+Jelajahi desa tropis dan hutan purba yang hidup dengan siklus siang-malam serta cuaca dinamis, lawan makhluk yang terseret *Noda*, taklukkan dungeon *handcrafted* & Boss multi-fase, racik jamu Nusantara, memancing di tepi sungai, dan bangun rumah pribadimu.
+
+## Fitur Utama
+- **Kustomisasi Karakter (*Layered Pixel Art*):** Pilih warna kulit, gaya & warna rambut, serta pakaian Nusantara; perlengkapan kepala dan senjata tampil langsung di karakter.
+- **Pertarungan Real-Time Responsif:** 4 tipe senjata (*Parang/Pedang, Keris, Tombak, Busur*) dengan 2 slot senjata cepat, *Dodge* & *Perfect Dodge*, 3 *Skill Aktif* berbasis **Energi Daya**, serta 4 efek status (*Racun, Terbakar, Goyah, Noda*).
+- **Progresi, Perlengkapan, & Tempa:** Sistem Level & 5 Atribut (*VIT, STR, AGI, SPR, END*), *Weapon Mastery*, Tas & Perlengkapan bergaya *paper-doll* (7 slot equipment + popup detail), Kerajinan, dan Tempa `+1` s/d `+5` (100% berhasil).
+- **Eksplorasi Dunia, NPC, Quest, & Jurnal Penemuan:** Wilayah **Desa Awal** & **Hutan Purba** dengan *Batu Prasasti Fast Travel*, siklus Pagi–Malam & 4 kondisi cuaca, NPC berjadwal, dialog bercabang, misi utama/sampingan, dan **Jurnal Penemuan** bernuansa folklor Nusantara.
+- **Dungeon Handcrafted & Boss Multi-Fase:** Jelajahi **Gua Tirta Purba** lengkap dengan puzzle lingkungan, jalur rahasia, jalan pintas permanen, dan pertempuran melawan Boss **Maheswara Watu**.
+- **Rumah Pribadi & Aktivitas Santai:** Interior & halaman rumah (*Tempat Tidur*, *Peti Simpan*, *Dekorasi Grid*, *Pajangan Relik & Trofi Boss*), *Masak & Jamu* pemberi buff, *Memancing Ringan*, serta *Kebun Herbal* & *Meja Olah Material* berbasis waktu nyata (*offline-safe*).
+- **Dukungan Desktop & Mobile + Dual Bahasa:** Kontrol keyboard/mouse sekaligus *Virtual Analog* multi-touch & tombol ikon ber-badge hotkey, penyimpanan `LocalStorage` (+ Export/Import JSON), serta dukungan **Bahasa Indonesia** & **English**.
+
+## Kontrol Permainan
+| Aksi | Desktop | Mobile / Touch |
+|---|---|---|
+| Bergerak | `W A S D` / Tombol Panah | Virtual Analog (kiri bawah) |
+| Serang / Serang Berat | `Klik` / `J` (tahan untuk berat) | Tombol Serang `J` (kanan bawah) |
+| Dodge / Menghindar | `Spasi` / `Shift` | Tombol `SPC` |
+| Ganti Senjata | `Tab` | Tombol `TAB` / Tap slot senjata |
+| Skill Aktif (1–3) | `Q`, `R`, `F` | Tap slot skill di dock bawah |
+| Interaksi | `E` | Tombol `E` |
+| Quick-Use Jamu/Makanan | `1` – `4` | Tap slot cepat `1–4` |
+| Menu (Karakter, Tas, Tempa, Jurnal, Peta, Settings) | `C`, `I`, `K`, `L`, `M`, `ESC` | Tap ikon menu di pojok atas |
+
+## Teknologi
+- [Phaser 3](https://phaser.io/) (2D Game Engine & Arcade Physics)
+- [Vite](https://vite.dev/) (Dev Server & Production Bundler)
+- JavaScript ES Modules (tanpa framework tambahan & tanpa backend)
+- HTML5, CSS3, Web Audio API (SFX prosedural), & LocalStorage
 
 ## Menjalankan Secara Lokal
 ```bash
@@ -12,17 +37,10 @@ npm install
 npm run dev
 ```
 
-Untuk build produksi:
+Build produksi:
 ```bash
 npm run build
 ```
 
-## Status Pengembangan
-- **Fase 1 (Selesai):** Fondasi Phaser 3 + Vite, rendering pixel-perfect, `EventBus`, `LocalizationManager` (ID/EN), `SaveManager` berversi + Export/Import JSON, `TimeManager`, `TitleScene`, `SettingsUI`.
-- **Fase 2 (Selesai):** `CharacterCreateScene` (*Layered Pixel Art*), **Desa Awal** (Tiled JSON `16×16`), Movement 4 arah + diagonal ternormalisasi, Collision, Depth Sorting, & Kamera halus.
-- **Fase 3 (Selesai):** Combat Core real-time, 3 Resource Bar (`HP`, `Stamina`, `Energi Daya`), 2 Slot Senjata (`Tab`) & 4 tipe senjata, Dodge & *Perfect Dodge*, 3 Skill Aktif (`Q/R/F`), 4 Efek Status (*Poison, Burn, Stagger, Noda*), & 3 Musuh Dasar + AI.
-- **Fase 4 (Selesai):** Sistem Level & 5 Atribut (`VIT, STR, AGI, SPR, END`), *Weapon Mastery*, 7 Slot Equipment + refleksi visual, **Tempa `+1` s/d `+5` (100% berhasil)**, **Craft Tier**, Inventory 4 Tab (24–60 slot + *Pending Rewards*), Quick-Use `1`–`4`, *Hybrid Loot*, & Ekonomi (*Keping* & *Serpihan Daya*).
-- **Fase 5 (Selesai):** `RegionDatabase` (6 wilayah Semi-Open World), wilayah ke-2 **Hutan Purba** (Tiled JSON `48×34`, Lv 3–8, *Penjaga Akar*, *Lonceng Angin Kuno*), `RegionTransitionSystem`, **Batu Prasasti Fast Travel**, **Peta Dunia (`M`)**, serta **Day/Night Cycle & Weather System** berbasis timestamp.
-- **Fase 6 (Selesai):** 4 NPC Nusantara berjadwal (*Ki Wira, Mbah Darin Penjaga Tradisi, Empu Bima, Nyi Sari*), Dialog Bercabang (*typewriter*, tukar *Serpihan Daya*, & *Reset Atribut*), **Quest System** (2 Misi Utama + 2 Misi Sampingan + penanda Peta `[!]`), dan **Discovery Journal (`L`)** 16 entri terinspirasi motif folklor Eks-Karesidenan Pati (`docs/FOLKLORE_STORY_MAP.md`).
-- **Fase 7 (Selesai):** Handcrafted Dungeon pertama **Gua Tirta Purba** (Tiled JSON `44×36`), puzzle lingkungan (*Saklar Rune `[E]`* + *Kristal Target* lintas air dengan Busur/Skill), jalur rahasia & peti tersembunyi, *Sendang Pemulihan*, *Tuas Pintasan Permanen*, **Boss Multi-Fase *Maheswara Watu*** (`BossController` + `BossBarUI`), Relik Legendaris *Inti Watu Penyeimbang*, serta integrasi Quest & Discovery (18 entri).
-- **Fase 8 (Selesai):** **Rumah Pribadi (`HomeScene`)** lengkap (Tiled JSON `26×22`, interior + halaman, *Tempat Tidur* pulih & atur waktu, **Storage Chest**, **Dekorasi Furnitur Grid**, **Altar Pajangan Relik & Trofi Boss**), **Masak & Jamu Nusantara** dengan buff pertarungan (`PlayerStats.activeBuffs`), **Memancing Ringan** (*timing mini-game* di sungai Desa Awal & Hutan Purba), **Kebun Herbal (6 petak) & Meja Olah Material (2 slot) Berbasis Timestamp/Offline**, **AudioManager SFX** berbasis Web Audio API, serta total **21 entri Discovery Journal** & lokalisasi ID/EN 100%.
+## Deploy ke Vercel
+Repositori ini sudah dilengkapi `vercel.json` dan siap di-deploy langsung melalui dashboard Vercel (*Import Git Repository* → *Deploy*).
