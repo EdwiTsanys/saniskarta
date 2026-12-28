@@ -1,27 +1,21 @@
 import { VIEWPORT, WEATHER_TYPES } from '../config/constants.js';
 
 /**
- * AtmosphereManager (Fase 5):
- * Merender pencahayaan bertahap Day/Night, partikel hujan ringan/deras, serta kabut tipis
- * Hutan Purba HANYA di dalam WorldScene (tidak pernah menggelapkan UIScene).
+ * AtmosphereManager (Tahap #3 Visual Polish):
+ * Merender pencahayaan bertahap Day/Night, partikel hujan ringan/deras + percikan
+ * rintik di tanah, kabut tipis Hutan Purba, serta kunang-kunang malam lembut
+ * HANYA di dalam scene dunia (tidak pernah menggelapkan UIScene).
  */
 export class AtmosphereManager {
-  /**
-   * @param {Phaser.Scene} scene
-   * @param {string} atmosphereTheme
-   */
   constructor(scene, atmosphereTheme = 'tropical_warm') {
     this.scene = scene;
     this.atmosphereTheme = atmosphereTheme;
 
-    // Overlay pencahayaan full-screen pada kamera dunia (scrollFactor 0)
-    // Karena kamera dunia di-zoom (2.5x), gunakan ukuran besar yang pasti menutupi seluruh viewport
     this.tintRect = scene.add
       .rectangle(VIEWPORT.WIDTH / 2, VIEWPORT.HEIGHT / 2, VIEWPORT.WIDTH * 2, VIEWPORT.HEIGHT * 2, 0x000000, 0)
       .setScrollFactor(0)
       .setDepth(970);
 
-    // Layer grafis hujan & kabut (scrollFactor 0 agar ringan dan stabil di semua ukuran map)
     this.weatherGraphics = scene.add.graphics().setScrollFactor(0).setDepth(975);
     this.mistGraphics = scene.add.graphics().setScrollFactor(0).setDepth(965);
 
@@ -35,14 +29,27 @@ export class AtmosphereManager {
       });
     }
 
-    // Riak percikan tetesan hujan di tanah
+    // Percikan rintik air hujan di permukaan tanah
     this._splashes = [];
-    for (let i = 0; i < 20; i += 1) {
+    for (let i = 0; i < 16; i += 1) {
       this._splashes.push({
         x: Math.random() * VIEWPORT.WIDTH,
         y: 60 + Math.random() * (VIEWPORT.HEIGHT - 120),
-        age: Math.random(),
-        speed: 1.8 + Math.random() * 1.2,
+        age: Math.random() * 0.45,
+        life: 0.32 + Math.random() * 0.22,
+      });
+    }
+
+    // Kunang-kunang malam tambahan (tampil otomatis saat nightFactor > 0.3)
+    this._nightFireflies = [];
+    for (let i = 0; i < 18; i += 1) {
+      this._nightFireflies.push({
+        x: Math.random() * VIEWPORT.WIDTH,
+        y: 40 + Math.random() * (VIEWPORT.HEIGHT - 80),
+        vx: (Math.random() - 0.5) * 14,
+        vy: (Math.random() - 0.5) * 10,
+        phase: Math.random() * Math.PI * 2,
+        gold: i % 2 === 0,
       });
     }
 
@@ -64,8 +71,8 @@ export class AtmosphereManager {
     if (!snapshot || !this.tintRect || !this.tintRect.scene) return;
     const dt = deltaMs / 1000;
 
-    // 1. Terapkan warna pencahayaan bertahap
-    const { color, alpha } = snapshot.lighting;
+    // 1. Pencahayaan bertahap
+    const { color, alpha, nightFactor } = snapshot.lighting;
     this.tintRect.setFillStyle(color, alpha);
 
     // 2. Kabut tipis Hutan Purba
@@ -80,7 +87,7 @@ export class AtmosphereManager {
       }
     }
 
-    // 3. Partikel hujan ringan / deras
+    // 3. Partikel hujan ringan/deras + percikan di tanah + kunang-kunang malam
     this.weatherGraphics.clear();
     const isLight = snapshot.weather === WEATHER_TYPES.LIGHT_RAIN;
     const isHeavy = snapshot.weather === WEATHER_TYPES.HEAVY_RAIN;
@@ -112,20 +119,40 @@ export class AtmosphereManager {
         );
       }
 
-      // Percikan rintik hujan memantul di tanah
-      const splashCount = isHeavy ? this._splashes.length : 10;
+      // Percikan rintik air hujan melingkar kecil di tanah
+      const splashCount = isHeavy ? this._splashes.length : 7;
       for (let i = 0; i < splashCount; i += 1) {
         const sp = this._splashes[i];
-        sp.age += dt * sp.speed;
-        if (sp.age >= 1) {
+        sp.age += dt;
+        if (sp.age >= sp.life) {
           sp.age = 0;
-          sp.x = Math.random() * VIEWPORT.WIDTH;
-          sp.y = 60 + Math.random() * (VIEWPORT.HEIGHT - 120);
+          sp.x = 30 + Math.random() * (VIEWPORT.WIDTH - 60);
+          sp.y = 50 + Math.random() * (VIEWPORT.HEIGHT - 100);
         }
-        const r = 1.5 + sp.age * 5.5;
-        const a = (1 - sp.age) * (isHeavy ? 0.45 : 0.3);
-        this.weatherGraphics.lineStyle(1, 0xd8f3ff, a);
-        this.weatherGraphics.strokeEllipse(sp.x, sp.y, r * 2, r * 0.85);
+        const p = sp.age / sp.life;
+        const rad = 2 + p * 7;
+        this.weatherGraphics.lineStyle(1, 0xd4f2fa, (1 - p) * (isHeavy ? 0.45 : 0.3));
+        this.weatherGraphics.strokeEllipse(sp.x, sp.y, rad * 2, rad * 0.75);
+      }
+    }
+
+    // 4. Kunang-kunang malam hangat (tidak muncul saat hujan deras)
+    if (nightFactor > 0.3 && !isHeavy) {
+      const nfScale = Math.min(1, (nightFactor - 0.3) / 0.5);
+      for (const ff of this._nightFireflies) {
+        ff.phase += dt * 2.2;
+        ff.x += ff.vx * dt;
+        ff.y += ff.vy * dt;
+        if (ff.x < 10) ff.x = VIEWPORT.WIDTH - 10;
+        if (ff.x > VIEWPORT.WIDTH - 10) ff.x = 10;
+        if (ff.y < 30) ff.y = VIEWPORT.HEIGHT - 30;
+        if (ff.y > VIEWPORT.HEIGHT - 30) ff.y = 30;
+
+        const glow = (0.25 + 0.75 * (0.5 + 0.5 * Math.sin(ff.phase))) * nfScale;
+        this.weatherGraphics.fillStyle(ff.gold ? 0xf4c96b : 0x4de1c1, glow * 0.35);
+        this.weatherGraphics.fillCircle(ff.x, ff.y, 4);
+        this.weatherGraphics.fillStyle(ff.gold ? 0xfff6cc : 0xe3fff8, glow * 0.85);
+        this.weatherGraphics.fillRect(Math.round(ff.x) - 1, Math.round(ff.y) - 1, 2, 2);
       }
     }
   }
@@ -138,6 +165,8 @@ export class AtmosphereManager {
     this.weatherGraphics = null;
     this.mistGraphics = null;
     this._rainDrops = [];
+    this._splashes = [];
+    this._nightFireflies = [];
     this._mistBands = [];
   }
 }

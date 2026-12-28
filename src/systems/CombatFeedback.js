@@ -1,13 +1,17 @@
 /**
- * CombatFeedback: efek visual pertarungan ringan bergaya pixel-art
- * (angka damage melayang, efek tebasan, cincin energi, dan Perfect Dodge callout).
+ * CombatFeedback (Tahap #3 Game Feel / Juice):
+ * Efek visual pertarungan ringan bergaya pixel-art:
+ * angka damage melayang, efek tebasan, percikan hit pixel, cincin energi, dan camera shake halus.
  */
 export class CombatFeedback {
-  /**
-   * @param {Phaser.Scene} scene
-   */
   constructor(scene) {
     this.scene = scene;
+  }
+
+  triggerCameraShake(intensity = 0.004, duration = 100) {
+    const cam = this.scene?.cameras?.main;
+    if (!cam) return;
+    cam.shake(duration, intensity, false);
   }
 
   showFloatingText(x, y, text, { color = '#f3ead3', fontSize = '10px', rise = 18 } = {}) {
@@ -36,38 +40,39 @@ export class CombatFeedback {
     });
   }
 
-  shake(intensity = 0.004, durationMs = 110) {
-    const cam = this.scene?.cameras?.main;
-    if (cam) {
-      cam.shake(durationMs, intensity, false);
-    }
-  }
-
-  showDustPuff(x, y, color = 0xd8cdb2, radius = 2.5) {
+  showHitSparks(x, y, color = 0xf4c96b, count = 5) {
     if (!this.scene?.add) return;
-    const puff = this.scene.add
-      .circle(Math.round(x), Math.round(y), radius, color, 0.52)
-      .setDepth(12);
-    this.scene.tweens.add({
-      targets: puff,
-      scale: 2.1,
-      alpha: 0,
-      y: Math.round(y - 3),
-      duration: 280,
-      ease: 'Quad.easeOut',
-      onComplete: () => {
-        if (puff && puff.scene) puff.destroy();
-      },
-    });
+    for (let i = 0; i < count; i += 1) {
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+      const dist = 10 + Math.random() * 14;
+      const spark = this.scene.add
+        .rectangle(Math.round(x), Math.round(y), 3, 3, color, 1)
+        .setDepth(935);
+      this.scene.tweens.add({
+        targets: spark,
+        x: Math.round(x + Math.cos(angle) * dist),
+        y: Math.round(y + Math.sin(angle) * dist),
+        alpha: 0,
+        scale: 0.4,
+        duration: 210 + Math.random() * 80,
+        ease: 'Quad.easeOut',
+        onComplete: () => {
+          if (spark && spark.scene) spark.destroy();
+        },
+      });
+    }
   }
 
   showSlashEffect(x, y, width, height, color = 0xf4c96b, isCharged = false) {
     if (!this.scene?.add) return;
-    if (isCharged) this.shake(0.0045, 110);
     const rect = this.scene.add
       .ellipse(Math.round(x), Math.round(y), width, height, color, isCharged ? 0.55 : 0.38)
       .setStrokeStyle(1, 0xffffff, 0.85)
       .setDepth(920);
+
+    if (isCharged) {
+      this.triggerCameraShake(0.004, 110);
+    }
 
     this.scene.tweens.add({
       targets: rect,
@@ -84,11 +89,14 @@ export class CombatFeedback {
 
   showRingBurst(x, y, radius, color = 0x4de1c1, duration = 280) {
     if (!this.scene?.add) return;
-    if (radius >= 38) this.shake(0.0055, 130);
     const ring = this.scene.add
       .circle(Math.round(x), Math.round(y), Math.max(6, radius * 0.35), color, 0.25)
       .setStrokeStyle(2, color, 0.95)
       .setDepth(925);
+
+    if (radius >= 48) {
+      this.triggerCameraShake(0.0055, 140);
+    }
 
     this.scene.tweens.add({
       targets: ring,

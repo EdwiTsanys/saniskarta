@@ -135,7 +135,7 @@ export class WorldInfoHUD {
     // 2. Preview Mini-Map Live [M] di sebelah kanan Gerigi (x: 54..136, y: 10..92)
     this.miniMapRect = { x: 54, y: 10, w: 82, h: 72 };
     this.miniMapG = this.scene.add.graphics();
-    this.miniMapMarkersG = this.scene.add.graphics();
+    this.miniMapDotsG = this.scene.add.graphics();
     this.miniMapPlayerDot = this.scene.add.circle(95, 46, 3, PALETTE.TROPICAL_SUN);
     this.miniMapPlayerDot.setStrokeStyle(1, 0x091110);
 
@@ -175,7 +175,7 @@ export class WorldInfoHUD {
 
     this.root.add([
       this.miniMapG,
-      this.miniMapMarkersG,
+      this.miniMapDotsG,
       this.miniMapPlayerDot,
       mmBadgeBg,
       mmBadgeTxt,
@@ -520,40 +520,34 @@ export class WorldInfoHUD {
     const { x, y, w, h } = this.miniMapRect;
     this.miniMapPlayerDot.setPosition(Math.round(x + rx * w), Math.round(y + ry * h));
 
-    // Render titik live NPC (hijau), Peti belum dibuka (emas), Spot Memancing (biru muda), & Pintu Rumah (oranye)
-    const mg = this.miniMapMarkersG;
-    if (mg) {
-      mg.clear();
-      const toMap = (wx, wy) => ({
-        mx: Math.round(x + Math.max(0.06, Math.min(0.94, wx / worldW)) * w),
-        my: Math.round(y + Math.max(0.06, Math.min(0.94, wy / worldH)) * h),
-      });
+    // Render titik radar live NPC (hijau), Peti belum dibuka (emas), & Musuh/Boss (merah)
+    const dg = this.miniMapDotsG;
+    if (dg && dg.scene) {
+      dg.clear();
+      const ents = gameState.runtime.worldEntities;
+      if (ents) {
+        const plot = (wx, wy, color, size = 2) => {
+          const px = Math.round(x + Math.max(0.05, Math.min(0.95, wx / worldW)) * w);
+          const py = Math.round(y + Math.max(0.05, Math.min(0.95, wy / worldH)) * h);
+          dg.fillStyle(color, 0.95);
+          dg.fillRect(px - Math.floor(size / 2), py - Math.floor(size / 2), size, size);
+        };
 
-      const im = gameState.runtime.interactableManager;
-      if (im?.items) {
-        for (const item of im.items) {
-          if (item.kind === 'chest' && !item.opened) {
-            const p = toMap(item.x, item.y);
-            mg.fillStyle(0xf4c96b, 0.95);
-            mg.fillRect(p.mx - 1, p.my - 1, 3, 3);
-          } else if (item.kind === 'fishing') {
-            const p = toMap(item.x, item.y);
-            mg.fillStyle(0x73d7f5, 0.95);
-            mg.fillCircle(p.mx, p.my, 2);
-          } else if (item.kind === 'home_door') {
-            const p = toMap(item.x, item.y);
-            mg.fillStyle(0xf27d3b, 0.95);
-            mg.fillRect(p.mx - 1, p.my - 1, 3, 3);
+        // Peti belum dibuka (emas)
+        for (const it of ents.interactables || []) {
+          if (it.kind === 'chest' && !it.opened) {
+            plot(it.x, it.y, 0xf4c96b, 3);
           }
         }
-      }
-
-      const nm = gameState.runtime.npcManager;
-      if (nm?.entities) {
-        for (const ent of nm.entities) {
-          const p = toMap(ent.x, ent.y);
-          mg.fillStyle(0x67d156, 1);
-          mg.fillCircle(p.mx, p.my, 2);
+        // NPC (hijau terang)
+        for (const npc of ents.npcs || []) {
+          plot(npc.x, npc.y, 0x8fd14f, 3);
+        }
+        // Musuh & Boss hidup (merah)
+        for (const enemy of ents.enemies || []) {
+          if (typeof enemy.isAlive === 'function' ? enemy.isAlive() : enemy.hp > 0) {
+            plot(enemy.x, enemy.y, 0xe05252, enemy.isBoss ? 4 : 2);
+          }
         }
       }
     }

@@ -424,6 +424,16 @@ export class CombatSystem {
     const result = enemy.receiveDamage(rawDamage, opts);
     if (!result) return;
 
+    this.feedback.showHitSparks(
+      enemy.x,
+      enemy.y - 8,
+      opts.isCrit ? PALETTE.TROPICAL_SUN : 0xf3ead3,
+      opts.isCrit ? 7 : 4,
+    );
+    if (opts.isCrit) {
+      this.feedback.triggerCameraShake(0.0045, 95);
+    }
+
     this.feedback.showFloatingText(
       enemy.x,
       enemy.y - 22,
@@ -435,6 +445,7 @@ export class CombatSystem {
     );
 
     if (result.justStaggered) {
+      this.feedback.triggerCameraShake(0.006, 140);
       this.feedback.showFloatingText(enemy.x, enemy.y - 32, i18n.t('combat.staggered'), {
         color: '#f7d154',
         fontSize: '10px',

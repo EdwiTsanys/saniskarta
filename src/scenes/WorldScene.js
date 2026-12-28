@@ -158,10 +158,6 @@ export class WorldScene extends Phaser.Scene {
     this.interactableManager.populateForRegion(this.regionDef.id, this.prasastiPoint);
     this.interactableManager.registerNpcs(this.npcManager);
 
-    // Pasang referensi npcManager & interactableManager ke runtime agar Mini-Map menampilkan titik live
-    gameState.runtime.npcManager = this.npcManager;
-    gameState.runtime.interactableManager = this.interactableManager;
-
     // 7. Musuh Wilayah
     for (const sp of getEnemySpawnsForRegion(this.regionDef.id)) {
       const enemy = new EnemyBase(this, getEnemyDef(sp.enemyId), sp.x, sp.y);
@@ -182,6 +178,13 @@ export class WorldScene extends Phaser.Scene {
       lootDrops: this.lootDropManager,
       feedback: this.combatFeedback,
     });
+
+    // Expose daftar entitas dunia untuk titik radar live pada Mini-Map
+    gameState.runtime.worldEntities = {
+      npcs: this.npcManager.entities,
+      interactables: this.interactableManager.items,
+      enemies: this.enemies,
+    };
 
     // 9. Kamera & Atmosfer
     this.cameraManager = new CameraManager(this).setup(

@@ -93,7 +93,10 @@ export class DungeonScene extends Phaser.Scene {
       this.collisionManager,
       this.depthSortManager,
     );
-    this.environmentObjects.populate(this.tilemapManager.getObjectsByTypes(['prop']));
+    this.environmentObjects.populate(
+      this.tilemapManager.getObjectsByTypes(['prop']),
+      this.tilemapManager.layers.water,
+    );
 
     // 4. Player di Aula Masuk
     const entrance = this.dungeonDef.entranceSpawn;
@@ -115,6 +118,11 @@ export class DungeonScene extends Phaser.Scene {
       economy: this.economySystem,
       questSystem: this.questSystem,
       discoverySystem: this.discoverySystem,
+      worldEntities: {
+        npcs: [],
+        interactables: this.interactables,
+        enemies: this.enemies,
+      },
     });
 
     // 5. Combat Feedback & Loot
