@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { VIEWPORT } from './config/constants.js';
 import { createGameConfig } from './config/gameConfig.js';
 import { BootScene } from './scenes/BootScene.js';
 import { CharacterCreateScene } from './scenes/CharacterCreateScene.js';
@@ -22,65 +23,112 @@ const config = createGameConfig([
 
 const game = new Phaser.Game(config);
 
-// Pastikan Phaser ScaleManager mengisi penuh layar HP (termasuk layar 20:9 saat Landscape
-// tanpa bar hitam kiri/kanan) sambil menjaga koordinat sentuh tetap 100% akurat.
-function scheduleScaleRefresh() {
-  if (!game?.scale) return;
-  const doRefresh = () => {
-    try {
-      const container = document.getElementById('game-container');
-      const vw = Math.round(window.visualViewport?.width || window.innerWidth);
-      const vh = Math.round(window.visualViewport?.height || window.innerHeight);
-      const isCoarse =
-        window.matchMedia?.('(pointer: coarse)').matches ||
-        'ontouchstart' in window ||
-        navigator.maxTouchPoints > 0;
+/**
+ * Mengatur skala kanvas secara presisi tanpa bug double-centering:
+ * - Di HP Landscape: mengisi 100% lebar & tinggi layar penuh (tanpa pita hitam kiri/kanan).
+ * - Di HP Portrait & Desktop: menjaga rasio 16:9 simetris di tengah.
+ * - Selalu menyinkronkan Phaser ScaleManager.canvasBounds & displayScale agar sentuhan 100% akurat.
+ */
+function applyCanvasFit() {
+  const container = document.getElementById('game-container');
+  const canvas = game?.canvas;
+  if (!container || !canvas || !game?.scale) return;
 
-      if (container) {
-        if (isCoarse || vw <= 1024) {
-          container.style.width = `${vw}px`;
-          container.style.height = `${vh}px`;
-        } else {
-          container.style.width = '';
-          container.style.height = '';
-        }
-      }
+  const isMobile =
+    window.matchMedia?.('(pointer: coarse)').matches || window.innerWidth <= 1024;
+  const vw = Math.max(window.innerWidth, Math.round(window.visualViewport?.width || 0));
+  const vh = Math.round(window.visualViewport?.height || window.innerHeight);
 
-      game.scale.refresh();
+  if (isMobile) {
+    container.style.width = `${vw}px`;
+    container.style.height = `${vh}px`;
+  } else {
+    container.style.width = '';
+    container.style.height = '';
+  }
 
-      // Pada HP Landscape, isi 100% penuh kiri-ke-kanan & sinkronkan displayScale agar sentuhan presisi
-      const canvas = game.canvas;
-      if (canvas && isCoarse && vw > vh) {
-        canvas.style.width = `${vw}px`;
-        canvas.style.height = `${vh}px`;
-        canvas.style.marginLeft = '0px';
-        canvas.style.marginTop = '0px';
-        game.scale.updateBounds();
-        if (game.scale.canvasBounds.width > 0 && game.scale.canvasBounds.height > 0) {
-          game.scale.displayScale.set(
-            game.scale.baseSize.width / game.scale.canvasBounds.width,
-            game.scale.baseSize.height / game.scale.canvasBounds.height,
-          );
-        }
-      }
-    } catch {
-      // Abaikan jika kanvas belum siap
-    }
-  };
-  doRefresh();
-  setTimeout(doRefresh, 120);
-  setTimeout(doRefresh, 350);
+  const cw = container.clientWidth || vw;
+  const ch = container.clientHeight || vh;
+
+  let targetW;
+  let targetH;
+  if (isMobile && cw > ch) {
+    // Mode HP Landscape: penuh edge-to-edge kiri ke kanan & atas ke bawah!
+    targetW = cw;
+    targetH = ch;
+  } else {
+    // Mode Desktop atau HP Portrait: fit 16:9 tajam & simetris di tengah
+    const scale = Math.min(cw / VIEWPORT.WIDTH, ch / VIEWPORT.HEIGHT);
+    targetW = Math.max(1, Math.floor(VIEWPORT.WIDTH * scale));
+    targetH = Math.max(1, Math.floor(VIEWPORT.HEIGHT * scale));
+  }
+
+  canvas.style.width = `${targetW}px`;
+  canvas.style.height = `${targetH}px`;
+  canvas.style.margin = '0px';
+
+  game.scale.updateBounds();
+  if (game.scale.canvasBounds.width > 0 && game.scale.canvasBounds.height > 0) {
+    game.scale.displayScale.set(
+      VIEWPORT.WIDTH / game.scale.canvasBounds.width,
+      VIEWPORT.HEIGHT / game.scale.canvasBounds.height,
+    );
+  }
+}
+
+function scheduleCanvasFit() {
+  applyCanvasFit();
+  setTimeout(applyCanvasFit, 120);
+  setTimeout(applyCanvasFit, 360);
 }
 
 if (typeof window !== 'undefined') {
-  window.addEventListener('resize', scheduleScaleRefresh);
-  window.addEventListener('orientationchange', scheduleScaleRefresh);
-  window.addEventListener('fullscreenchange', scheduleScaleRefresh);
+  game.events.once('ready', scheduleCanvasFit);
+  window.addEventListener('resize', scheduleCanvasFit);
+  window.addEventListener('orientationchange', scheduleCanvasFit);
+  window.addEventListener('fullscreenchange', scheduleCanvasFit);
   if (window.visualViewport) {
-    window.visualViewport.addEventListener('resize', scheduleScaleRefresh);
+    window.visualViewport.addEventListener('resize', scheduleCanvasFit);
   }
-  game.events.once('ready', scheduleScaleRefresh);
-  scheduleScaleRefresh();
+
+  // Tombol Fullscreen global (berfungsi di Menu Awal, Buat Karakter, & dalam game!)
+  const fsBtn = document.getElementById('btn-fullscreen');
+  const syncFsBtn = () => {
+    if (!fsBtn) return;
+    const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    fsBtn.classList.toggle('active', isFs);
+    fsBtn.textContent = isFs ? '❐' : '⛶';
+  };
+  document.addEventListener('fullscreenchange', syncFsBtn);
+  document.addEventListener('webkitfullscreenchange', syncFsBtn);
+
+  if (fsBtn) {
+    fsBtn.addEventListener('click', async () => {
+      try {
+        const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+        if (!isFs) {
+          const el = document.documentElement;
+          if (el.requestFullscreen) {
+            await el.requestFullscreen();
+          } else if (el.webkitRequestFullscreen) {
+            el.webkitRequestFullscreen();
+          }
+          if (window.screen?.orientation?.lock) {
+            window.screen.orientation.lock('landscape').catch(() => {});
+          }
+        } else if (document.exitFullscreen) {
+          await document.exitFullscreen();
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
+      } catch {
+        // Fallback aman jika browser membatasi Fullscreen API
+      } finally {
+        syncFsBtn();
+        scheduleCanvasFit();
+      }
+    });
+  }
 
   const hintClose = document.getElementById('rotate-hint-close');
   const hintBox = document.getElementById('rotate-hint');

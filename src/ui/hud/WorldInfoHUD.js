@@ -217,9 +217,9 @@ export class WorldInfoHUD {
   }
 
   _buildTopRightIconBar() {
-    // Bersih & lega untuk jari HP: hanya 3 ikon inti (Tas [I], Tempa [K], Toggle Analog [HP])
-    // (Tombol Fullscreen dipindahkan ke Menu Awal / TitleScene)
-    const startX = VIEWPORT.WIDTH - 130;
+    // 3 ikon inti (Tas [I], Tempa [K], Toggle Analog [HP]) digeser sedikit ke kiri
+    // memberi ruang lega untuk tombol Fullscreen global [#btn-fullscreen] di pojok paling kanan atas
+    const startX = VIEWPORT.WIDTH - 178;
     const y = 30;
     const step = 48;
 

@@ -20,8 +20,8 @@ export function createGameConfig(scenes) {
       activePointers: 3,
     },
     scale: {
-      mode: Phaser.Scale.FIT,
-      autoCenter: Phaser.Scale.CENTER_BOTH,
+      mode: Phaser.Scale.NONE,
+      autoCenter: Phaser.Scale.NO_CENTER,
       width: VIEWPORT.WIDTH,
       height: VIEWPORT.HEIGHT,
     },
