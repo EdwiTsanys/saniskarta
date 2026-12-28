@@ -1,5 +1,10 @@
+import { inject as injectAnalytics } from '@vercel/analytics';
 import Phaser from 'phaser';
 import { VIEWPORT } from './config/constants.js';
+
+if (typeof window !== 'undefined') {
+  injectAnalytics();
+}
 import { createGameConfig } from './config/gameConfig.js';
 import { BootScene } from './scenes/BootScene.js';
 import { CharacterCreateScene } from './scenes/CharacterCreateScene.js';
