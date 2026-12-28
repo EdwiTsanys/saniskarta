@@ -533,10 +533,12 @@ export class WorldInfoHUD {
           dg.fillRect(px - Math.floor(size / 2), py - Math.floor(size / 2), size, size);
         };
 
-        // Peti belum dibuka (emas)
+        // Peti belum dibuka (emas) & Warung Desa (oranye hangat)
         for (const it of ents.interactables || []) {
           if (it.kind === 'chest' && !it.opened) {
             plot(it.x, it.y, 0xf4c96b, 3);
+          } else if (it.kind === 'shop') {
+            plot(it.x, it.y, 0xf27d3b, 4);
           }
         }
         // NPC (hijau terang)

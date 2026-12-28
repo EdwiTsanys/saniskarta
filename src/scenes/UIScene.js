@@ -14,6 +14,7 @@ import { HomeActivityUI } from '../ui/menus/HomeActivityUI.js';
 import { InventoryUI } from '../ui/menus/InventoryUI.js';
 import { JournalUI } from '../ui/menus/JournalUI.js';
 import { SettingsUI } from '../ui/menus/SettingsUI.js';
+import { ShopUI } from '../ui/menus/ShopUI.js';
 import { WorldMapUI } from '../ui/menus/WorldMapUI.js';
 
 /**
@@ -41,6 +42,7 @@ export class UIScene extends Phaser.Scene {
     this.journalUI = new JournalUI(this);
     this.dialogueUI = new DialogueUI(this);
     this.homeActivityUI = new HomeActivityUI(this);
+    this.shopUI = new ShopUI(this);
     this.fishingUI = new FishingMiniGameUI(this);
     this._createToastBanner();
 
@@ -133,6 +135,7 @@ export class UIScene extends Phaser.Scene {
     if (this.journalUI?.isOpen) this.journalUI.close();
     if (this.dialogueUI?.isOpen) this.dialogueUI.close();
     if (this.homeActivityUI?.isOpen) this.homeActivityUI.close();
+    if (this.shopUI?.isOpen) this.shopUI.close();
     if (this.fishingUI?.isOpen) this.fishingUI.close();
     gameState.setActiveModal(null);
   }
@@ -207,6 +210,7 @@ export class UIScene extends Phaser.Scene {
     this.journalUI?.destroy();
     this.dialogueUI?.destroy();
     this.homeActivityUI?.destroy();
+    this.shopUI?.destroy();
     this.fishingUI?.destroy();
     this.bossBarUI = null;
     this.combatHUD = null;
@@ -220,6 +224,7 @@ export class UIScene extends Phaser.Scene {
     this.journalUI = null;
     this.dialogueUI = null;
     this.homeActivityUI = null;
+    this.shopUI = null;
     this.fishingUI = null;
   }
 }

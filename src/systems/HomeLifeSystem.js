@@ -3,12 +3,14 @@ import { eventBus } from '../core/EventBus.js';
 import { timeManager } from '../core/TimeManager.js';
 import {
   COOKING_RECIPES,
-  GARDEN_PLOT_COUNT,
   GARDEN_SEEDS,
   HOME_DECOR_GRID_BOUNDS,
   HOME_FURNITURE_DB,
+  HOME_UPGRADE_TIERS,
+  MAX_GARDEN_PLOT_COUNT,
+  MAX_HOME_LEVEL,
+  MAX_PROCESSING_SLOT_COUNT,
   PROCESSING_RECIPES,
-  PROCESSING_SLOT_COUNT,
   TROPHY_DISPLAY_LIST,
 } from '../data/lifeActivities.js';
 
@@ -25,14 +27,15 @@ import {
 export class HomeLifeSystem {
   constructor(initialHomeData = null) {
     const raw = initialHomeData || {};
+    this.level = Math.max(1, Math.min(MAX_HOME_LEVEL, Math.floor(raw.level || 1)));
     this.furniture = Array.isArray(raw.furniture)
       ? raw.furniture.map((f) => ({ ...f }))
       : [];
     this.trophies = Array.isArray(raw.trophies) ? [...raw.trophies] : [];
 
-    // 6 petak kebun herbal
+    // Petak kebun herbal (hingga 8 petak di Lv.3)
     const savedPlots = Array.isArray(raw.gardenPlots) ? raw.gardenPlots : [];
-    this.gardenPlots = Array.from({ length: GARDEN_PLOT_COUNT }, (_, idx) => {
+    this.gardenPlots = Array.from({ length: MAX_GARDEN_PLOT_COUNT }, (_, idx) => {
       const p = savedPlots[idx];
       if (p && p.seedId && typeof p.plantedAt === 'number') {
         return { plotIndex: idx, seedId: p.seedId, plantedAt: p.plantedAt };
@@ -40,15 +43,75 @@ export class HomeLifeSystem {
       return { plotIndex: idx, seedId: null, plantedAt: null };
     });
 
-    // 2 slot pengolahan material
+    // Slot pengolahan material (hingga 4 slot di Lv.3)
     const savedJobs = Array.isArray(raw.processingJobs) ? raw.processingJobs : [];
-    this.processingJobs = Array.from({ length: PROCESSING_SLOT_COUNT }, (_, idx) => {
+    this.processingJobs = Array.from({ length: MAX_PROCESSING_SLOT_COUNT }, (_, idx) => {
       const j = savedJobs[idx];
       if (j && j.recipeId && typeof j.startedAt === 'number') {
         return { slotIndex: idx, recipeId: j.recipeId, startedAt: j.startedAt };
       }
       return { slotIndex: idx, recipeId: null, startedAt: null };
     });
+  }
+
+  getTierDef(level = this.level) {
+    return HOME_UPGRADE_TIERS[level] || HOME_UPGRADE_TIERS[1];
+  }
+
+  getNextTierDef() {
+    if (this.level >= MAX_HOME_LEVEL) return null;
+    return HOME_UPGRADE_TIERS[this.level + 1] || null;
+  }
+
+  getMaxGardenPlots() {
+    return this.getTierDef().maxGardenPlots;
+  }
+
+  getMaxProcessingSlots() {
+    return this.getTierDef().maxProcessingSlots;
+  }
+
+  getSpeedMultiplier() {
+    return this.getTierDef().speedMultiplier || 1.0;
+  }
+
+  getRestBuff() {
+    return this.getTierDef().restBuff || null;
+  }
+
+  canUpgrade(inventory, economy) {
+    const next = this.getNextTierDef();
+    if (!next) return { ok: false, reason: 'max_level' };
+    if (!inventory || !economy) return { ok: false, reason: 'invalid' };
+    const c = next.cost;
+    if (c.keping > 0 && !economy.hasKeping(c.keping)) {
+      return { ok: false, reason: 'not_enough_keping', next };
+    }
+    if (c.serpihanDaya > 0 && !economy.hasSerpihanDaya(c.serpihanDaya)) {
+      return { ok: false, reason: 'not_enough_serpihan', next };
+    }
+    for (const req of c.items || []) {
+      if (inventory.countItem(req.itemId) < req.qty) {
+        return { ok: false, reason: 'missing_ingredients', next };
+      }
+    }
+    return { ok: true, next };
+  }
+
+  upgradeHome(inventory, economy) {
+    const check = this.canUpgrade(inventory, economy);
+    if (!check.ok) return check;
+    const c = check.next.cost;
+    if (c.keping > 0) economy.spendKeping(c.keping);
+    if (c.serpihanDaya > 0) economy.spendSerpihanDaya(c.serpihanDaya);
+    for (const req of c.items || []) {
+      inventory.removeItem(req.itemId, req.qty);
+    }
+    this.level = check.next.level;
+    eventBus.emit(EVENTS.SFX_PLAY, { type: 'fanfare' });
+    eventBus.emit(EVENTS.HOME_UPGRADED, { level: this.level, tier: check.next });
+    this._emitUpdated();
+    return { ok: true, level: this.level, tier: check.next };
   }
 
   _emitUpdated() {
@@ -102,14 +165,17 @@ export class HomeLifeSystem {
     if (!seed) {
       return { plotIndex, state: 'empty', progress: 0, remainingMs: 0, seed: null };
     }
+    const speed = this.getSpeedMultiplier();
+    const effDuration = Math.max(1000, Math.round(seed.durationMs / speed));
     const elapsed = timeManager.calculateElapsedMs(plot.plantedAt, now);
-    const progress = Math.min(1, elapsed / seed.durationMs);
-    const remainingMs = Math.max(0, seed.durationMs - elapsed);
+    const progress = Math.min(1, elapsed / effDuration);
+    const remainingMs = Math.max(0, effDuration - elapsed);
     const state = progress >= 1 ? 'ready' : 'growing';
     return { plotIndex, state, progress, remainingMs, seed };
   }
 
   plantSeed(plotIndex, seedId, economy, now = timeManager.now()) {
+    if (plotIndex < 0 || plotIndex >= this.getMaxGardenPlots()) return { ok: false, reason: 'locked_plot' };
     const plot = this.gardenPlots[plotIndex];
     const seed = GARDEN_SEEDS[seedId];
     if (!plot || !seed) return { ok: false, reason: 'invalid' };
@@ -145,7 +211,8 @@ export class HomeLifeSystem {
 
   countReadyGardenPlots(now = timeManager.now()) {
     let n = 0;
-    for (let i = 0; i < this.gardenPlots.length; i += 1) {
+    const max = this.getMaxGardenPlots();
+    for (let i = 0; i < max; i += 1) {
       if (this.getPlotStatus(i, now).state === 'ready') n += 1;
     }
     return n;
@@ -162,14 +229,17 @@ export class HomeLifeSystem {
     if (!recipe) {
       return { slotIndex, state: 'idle', progress: 0, remainingMs: 0, recipe: null };
     }
+    const speed = this.getSpeedMultiplier();
+    const effDuration = Math.max(1000, Math.round(recipe.durationMs / speed));
     const elapsed = timeManager.calculateElapsedMs(job.startedAt, now);
-    const progress = Math.min(1, elapsed / recipe.durationMs);
-    const remainingMs = Math.max(0, recipe.durationMs - elapsed);
+    const progress = Math.min(1, elapsed / effDuration);
+    const remainingMs = Math.max(0, effDuration - elapsed);
     const state = progress >= 1 ? 'completed' : 'producing';
     return { slotIndex, state, progress, remainingMs, recipe };
   }
 
   startProcessing(slotIndex, recipeId, inventory, now = timeManager.now()) {
+    if (slotIndex < 0 || slotIndex >= this.getMaxProcessingSlots()) return { ok: false, reason: 'locked_slot' };
     const job = this.processingJobs[slotIndex];
     const recipe = PROCESSING_RECIPES[recipeId];
     if (!job || !recipe || !inventory) return { ok: false, reason: 'invalid' };
@@ -212,7 +282,8 @@ export class HomeLifeSystem {
 
   countReadyProcessingJobs(now = timeManager.now()) {
     let n = 0;
-    for (let i = 0; i < this.processingJobs.length; i += 1) {
+    const max = this.getMaxProcessingSlots();
+    for (let i = 0; i < max; i += 1) {
       if (this.getProcessingStatus(i, now).state === 'completed') n += 1;
     }
     return n;
@@ -321,6 +392,7 @@ export class HomeLifeSystem {
 
   serialize() {
     return {
+      level: this.level,
       furniture: this.furniture.map((f) => ({ ...f })),
       trophies: [...this.trophies],
       gardenPlots: this.gardenPlots.map((p) => ({ ...p })),

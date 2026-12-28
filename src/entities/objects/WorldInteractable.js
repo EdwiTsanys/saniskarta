@@ -74,6 +74,36 @@ export function ensureInteractableTextures(scene) {
     px(ctx, 6, 3, 4, 6, '#4de1c1');
     px(ctx, 7, 5, 2, 2, '#e3fff8');
   });
+
+  // Warung Desa Nusantara: tenda anyaman bergaris, meja kayu, kendi jamu, dan lentera hangat
+  makeTex(scene, 'px_warung_desa', 36, 30, (ctx) => {
+    // Bayangan tanah
+    px(ctx, 2, 23, 32, 6, 'rgba(10, 18, 16, 0.36)');
+    // Tiang bambu
+    px(ctx, 4, 9, 3, 17, '#6e4726');
+    px(ctx, 29, 9, 3, 17, '#6e4726');
+    // Atap tenda bergaris terakota & krem
+    px(ctx, 1, 2, 34, 8, '#8f3a2b');
+    px(ctx, 2, 3, 32, 6, '#b84b37');
+    for (let sx = 4; sx < 32; sx += 6) {
+      px(ctx, sx, 3, 3, 6, '#e8cfa0');
+    }
+    px(ctx, 2, 9, 32, 2, '#5e2319');
+    // Meja dagangan kayu
+    px(ctx, 4, 16, 28, 10, '#5e3820');
+    px(ctx, 5, 15, 26, 4, '#9e6c3f');
+    px(ctx, 5, 19, 26, 1, '#c9a152');
+    // Kendi jamu, keranjang herbal & kain tenun di atas meja
+    px(ctx, 8, 11, 4, 5, '#d96b43');
+    px(ctx, 9, 10, 2, 2, '#f4c96b');
+    px(ctx, 14, 12, 5, 4, '#4ca657');
+    px(ctx, 15, 11, 3, 2, '#8fd14f');
+    px(ctx, 21, 12, 6, 4, '#3b8c7c');
+    px(ctx, 22, 13, 4, 2, '#f4c96b');
+    // Lentera gantung kanan
+    px(ctx, 28, 11, 3, 4, '#f4c96b');
+    px(ctx, 29, 12, 1, 2, '#fff8d6');
+  });
 }
 
 /**
@@ -175,6 +205,38 @@ export class WorldInteractableManager {
       promptY: forgeY - 28,
       sprite: forgeSprite,
       getActionLabel: () => i18n.t('world.interactActions.forge'),
+    });
+
+    // Warung Desa (Tahap #5 — Toko Beli & Jual Barang di jalur tengah Desa Awal)
+    const shopX = 16.8 * 16;
+    const shopY = 12.6 * 16;
+    const shopSprite = this.scene.add.image(shopX, shopY, 'px_warung_desa').setOrigin(0.5, 1);
+    this.collisionManager.addStaticBox(shopX, shopY - 8, 30, 12);
+    this.depthSortManager.register({
+      getFootY: () => shopSprite.y,
+      setDepth: (d) => shopSprite.setDepth(d),
+    });
+    const shopLanternGlow = this.scene.add
+      .circle(shopX + 11, shopY - 17, 14, PALETTE.TROPICAL_SUN, 0.14)
+      .setDepth(55);
+    this.scene.tweens.add({
+      targets: shopLanternGlow,
+      alpha: 0.24,
+      scale: 1.12,
+      duration: 1400,
+      yoyo: true,
+      repeat: -1,
+    });
+    this.items.push({
+      id: 'warung_desa_awal',
+      kind: 'shop',
+      x: shopX,
+      y: shopY - 6,
+      range: 36,
+      promptY: shopY - 34,
+      sprite: shopSprite,
+      extraSprite: shopLanternGlow,
+      getActionLabel: () => i18n.t('world.interactActions.shop'),
     });
 
     this._addChests(openedChests, [
@@ -443,6 +505,11 @@ export class WorldInteractableManager {
       return true;
     }
 
+    if (target.kind === 'shop') {
+      eventBus.emit(EVENTS.SHOP_OPEN, { shopId: target.id });
+      return true;
+    }
+
     if (target.kind === 'npc') {
       this.npcManager?.facePlayer(target.npcId, player.x);
       eventBus.emit(EVENTS.NPC_TALKED, { npcId: target.npcId });
@@ -519,6 +586,7 @@ export class WorldInteractableManager {
     if (this.promptText && this.promptText.scene) this.promptText.destroy();
     for (const item of this.items) {
       if (item.sprite && item.sprite.scene) item.sprite.destroy();
+      if (item.extraSprite && item.extraSprite.scene) item.extraSprite.destroy();
     }
     this.items = [];
     this.activeTarget = null;

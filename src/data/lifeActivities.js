@@ -81,6 +81,66 @@ export const FISHING_TABLES = {
 };
 
 export const GARDEN_PLOT_COUNT = 6;
+export const MAX_GARDEN_PLOT_COUNT = 8;
+
+export const PROCESSING_SLOT_COUNT = 2;
+export const MAX_PROCESSING_SLOT_COUNT = 4;
+
+/**
+ * Tingkatan Upgrade Rumah Pribadi (Lv 1 → Lv 2 → Lv 3):
+ * Memberi nilai tambah nyata pada Kebun Herbal, Meja Olah, & Berkah Istirahat!
+ */
+export const HOME_UPGRADE_TIERS = {
+  1: {
+    level: 1,
+    nameKey: 'home.tiers.lv1.name',
+    descKey: 'home.tiers.lv1.desc',
+    perkKey: 'home.tiers.lv1.perk',
+    maxGardenPlots: 6,
+    maxProcessingSlots: 2,
+    speedMultiplier: 1.0,
+    restBuff: null,
+    cost: null,
+  },
+  2: {
+    level: 2,
+    nameKey: 'home.tiers.lv2.name',
+    descKey: 'home.tiers.lv2.desc',
+    perkKey: 'home.tiers.lv2.perk',
+    maxGardenPlots: 6,
+    maxProcessingSlots: 3,
+    speedMultiplier: 1.25,
+    restBuff: { id: 'buff_home_limasan', stat: 'def', amount: 4, durationMs: 180000 },
+    cost: {
+      keping: 80,
+      serpihanDaya: 0,
+      items: [
+        { itemId: 'papan_jati', qty: 3 },
+        { itemId: 'ingot_besi', qty: 2 },
+      ],
+    },
+  },
+  3: {
+    level: 3,
+    nameKey: 'home.tiers.lv3.name',
+    descKey: 'home.tiers.lv3.desc',
+    perkKey: 'home.tiers.lv3.perk',
+    maxGardenPlots: 8,
+    maxProcessingSlots: 4,
+    speedMultiplier: 1.5,
+    restBuff: { id: 'buff_home_pendopo', stat: 'atkMult', amount: 0.15, critBonus: 0.05, durationMs: 240000 },
+    cost: {
+      keping: 160,
+      serpihanDaya: 2,
+      items: [
+        { itemId: 'papan_jati', qty: 5 },
+        { itemId: 'ingot_besi', qty: 4 },
+      ],
+    },
+  },
+};
+
+export const MAX_HOME_LEVEL = 3;
 
 export const GARDEN_SEEDS = {
   seed_kunyit: {
@@ -120,8 +180,6 @@ export const GARDEN_SEEDS = {
     color: 0x4de1c1,
   },
 };
-
-export const PROCESSING_SLOT_COUNT = 2;
 
 export const PROCESSING_RECIPES = {
   proc_papan_jati: {

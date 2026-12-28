@@ -114,7 +114,7 @@ export function createInitialSaveData(profileOverrides = {}) {
     quests: { active: [], completed: [] },
     discoveries: { unlockedIds: [] },
     dungeons: { clearedIds: [], shortcutsUnlocked: [] },
-    home: { furniture: [], trophies: [], gardenPlots: [], processingJobs: [] },
+    home: { level: 1, furniture: [], trophies: [], gardenPlots: [], processingJobs: [] },
     achievements: { progress: {}, unlockedIds: [], claimedIds: [], equippedTitleId: null },
   };
 }
@@ -314,7 +314,11 @@ class SaveManager {
       quests: { ...base.quests, ...(candidate.quests || {}) },
       discoveries: { ...base.discoveries, ...(candidate.discoveries || {}) },
       dungeons: { ...base.dungeons, ...(candidate.dungeons || {}) },
-      home: { ...base.home, ...(candidate.home || {}) },
+      home: {
+        ...base.home,
+        ...(candidate.home || {}),
+        level: Math.max(1, Math.min(3, Math.floor(candidate.home?.level || 1))),
+      },
       achievements: { ...base.achievements, ...(candidate.achievements || {}) },
     };
   }

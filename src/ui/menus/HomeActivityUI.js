@@ -8,11 +8,12 @@ import {
   GARDEN_SEEDS,
   HOME_DECOR_GRID_BOUNDS,
   HOME_FURNITURE_DB,
+  HOME_UPGRADE_TIERS,
   PROCESSING_RECIPES,
 } from '../../data/lifeActivities.js';
 import { PixelButton } from '../components/PixelButton.js';
 
-const TABS = ['cooking', 'chest', 'garden', 'processing', 'rest', 'decor', 'showcase'];
+const TABS = ['cooking', 'chest', 'garden', 'processing', 'rest', 'decor', 'showcase', 'upgrade'];
 
 function formatMsShort(ms) {
   const sec = Math.max(0, Math.ceil(ms / 1000));
@@ -101,19 +102,19 @@ export class HomeActivityUI {
     });
     this.root.add(this.closeBtn.container);
 
-    // Bar Tab 7 Aktivitas
+    // Bar Tab 8 Aktivitas (termasuk Upgrade Rumah)
     this.tabButtons = [];
-    const tabW = 104;
-    const startX = cx - w / 2 + 66;
+    const tabW = 88;
+    const startX = cx - w / 2 + 64;
     const tabY = cy - h / 2 + 60;
     TABS.forEach((tabId, idx) => {
       const btn = new PixelButton(this.scene, {
-        x: startX + idx * (tabW + 4),
+        x: startX + idx * (tabW + 5),
         y: tabY,
         width: tabW,
         height: 24,
         label: tabId,
-        fontSize: '10px',
+        fontSize: '9px',
         onClick: () => {
           this.activeTab = tabId;
           this._renderBody();
@@ -159,15 +160,20 @@ export class HomeActivityUI {
 
   _renderBody() {
     this._clearContent();
-    this.titleText.setText(i18n.t('home.title'));
-
     const rt = gameState.runtime;
+    const tierDef = rt.homeLifeSystem?.getTierDef();
+    const tierLabel = tierDef ? ` — ${i18n.t(tierDef.nameKey)} Lv.${tierDef.level}` : '';
+    this.titleText.setText(`${i18n.t('home.title')}${tierLabel}`);
+
     const keping = rt.economy?.keping ?? 0;
-    this.kepingText.setText(`${keping} ${i18n.t('currencies.keping')}`);
+    const serpihan = rt.economy?.serpihanDaya ?? 0;
+    this.kepingText.setText(
+      `${keping} ${i18n.t('currencies.keping')} • ${serpihan} ${i18n.t('currencies.serpihan_daya')}`,
+    );
 
     for (const tb of this.tabButtons) {
       const label = i18n.t(`home.tabs.${tb.tabId}`);
-      tb.btn.setLabel(tb.tabId === this.activeTab ? `▸ ${label}` : label);
+      tb.btn.setLabel(tb.tabId === this.activeTab ? `▸${label}` : label);
     }
 
     if (!rt.homeLifeSystem || !rt.inventory) return;
@@ -193,6 +199,9 @@ export class HomeActivityUI {
         break;
       case 'showcase':
         this._renderShowcase(rt);
+        break;
+      case 'upgrade':
+        this._renderUpgrade(rt);
         break;
       default:
         break;
@@ -356,30 +365,42 @@ export class HomeActivityUI {
       );
     });
 
-    // Grid 3x2 Petak Kebun
-    for (let i = 0; i < 6; i += 1) {
-      const col = i % 3;
-      const row = Math.floor(i / 3);
-      const cx = 235 + col * 245;
+    // Grid dinamis: 3x2 (Lv 1-2: 6 petak) atau 4x2 (Lv 3: 8 petak!)
+    const maxPlots = rt.homeLifeSystem.getMaxGardenPlots();
+    const cols = maxPlots > 6 ? 4 : 3;
+    const cardW = cols === 4 ? 174 : 226;
+    const stepX = cols === 4 ? 184 : 245;
+    const startPlotX = cols === 4 ? 204 : 235;
+    const barW = cardW - 26;
+
+    for (let i = 0; i < maxPlots; i += 1) {
+      const col = i % cols;
+      const row = Math.floor(i / cols);
+      const cx = startPlotX + col * stepX;
       const cy = 248 + row * 124;
       const st = rt.homeLifeSystem.getPlotStatus(i);
 
-      const box = this.scene.add.rectangle(cx, cy, 226, 106, 0x182624, 0.94);
+      const box = this.scene.add.rectangle(cx, cy, cardW, 106, 0x182624, 0.94);
       box.setStrokeStyle(
         2,
         st.state === 'ready' ? PALETTE.TROPICAL_SUN : st.state === 'growing' ? PALETTE.DAYA_CYAN : 0x455956,
       );
       this.contentGroup.add(box);
 
-      this._addText(cx - 102, cy - 42, i18n.t('home.plotLabel', { num: i + 1 }), {
+      const textLeft = cx - cardW / 2 + 10;
+      this._addText(textLeft, cy - 42, i18n.t('home.plotLabel', { num: i + 1 }), {
         bold: true,
         color: '#f4c96b',
-        fontSize: '12px',
+        fontSize: '11px',
       });
 
       if (st.state === 'empty') {
-        this._addText(cx - 102, cy - 18, i18n.t('home.plotEmpty'), { color: '#c9be9f', fontSize: '11px' });
-        this._addBtn(cx, cy + 24, 150, 26, i18n.t('home.plantBtn'), () => {
+        this._addText(textLeft, cy - 18, i18n.t('home.plotEmpty'), {
+          color: '#c9be9f',
+          fontSize: '10px',
+          wrap: cardW - 18,
+        });
+        this._addBtn(cx, cy + 26, Math.min(144, cardW - 22), 26, i18n.t('home.plantBtn'), () => {
           const res = rt.homeLifeSystem.plantSeed(i, this.selectedSeedId, rt.economy);
           if (!res.ok) {
             eventBus.emit(EVENTS.UI_TOAST, { message: i18n.t(`home.errors.${res.reason}`), duration: 2000 });
@@ -389,24 +410,25 @@ export class HomeActivityUI {
           this._renderBody();
         }, '10px');
       } else if (st.state === 'growing') {
-        this._addText(cx - 102, cy - 18, i18n.t(st.seed.nameKey), { color: '#8fd14f', fontSize: '11px' });
+        this._addText(textLeft, cy - 18, i18n.t(st.seed.nameKey), { color: '#8fd14f', fontSize: '10px' });
         this._addText(
-          cx - 102,
+          textLeft,
           cy + 2,
           `${i18n.t('home.remaining')}: ${formatMsShort(st.remainingMs)}`,
-          { color: '#c9be9f', fontSize: '11px' },
+          { color: '#c9be9f', fontSize: '10px' },
         );
-        const barBg = this.scene.add.rectangle(cx, cy + 30, 196, 10, 0x0f1a19);
-        const fillW = Math.max(4, Math.round(196 * st.progress));
-        const barFill = this.scene.add.rectangle(cx - 98 + fillW / 2, cy + 30, fillW, 8, PALETTE.DAYA_CYAN);
+        const barBg = this.scene.add.rectangle(cx, cy + 30, barW, 10, 0x0f1a19);
+        const fillW = Math.max(4, Math.round(barW * st.progress));
+        const barFill = this.scene.add.rectangle(cx - barW / 2 + fillW / 2, cy + 30, fillW, 8, PALETTE.DAYA_CYAN);
         this.contentGroup.add([barBg, barFill]);
       } else {
-        this._addText(cx - 102, cy - 18, `${i18n.t(st.seed.nameKey)} — ${i18n.t('home.readyLabel')}`, {
+        this._addText(textLeft, cy - 18, `${i18n.t(st.seed.nameKey)} — ${i18n.t('home.readyLabel')}`, {
           color: '#f4c96b',
           bold: true,
-          fontSize: '11px',
+          fontSize: '10px',
+          wrap: cardW - 18,
         });
-        this._addBtn(cx, cy + 24, 150, 26, i18n.t('home.harvestBtn'), () => {
+        this._addBtn(cx, cy + 26, Math.min(144, cardW - 22), 26, i18n.t('home.harvestBtn'), () => {
           const res = rt.homeLifeSystem.harvestPlot(i, rt.inventory);
           if (res.ok) {
             const def = getAnyItemDef(res.itemId);
@@ -432,41 +454,56 @@ export class HomeActivityUI {
     const left = 115;
     this._addText(left, 130, i18n.t('home.processingDesc'), { color: '#c9be9f', fontSize: '11px' });
 
-    // 2 Slot Aktif
-    for (let s = 0; s < 2; s += 1) {
-      const sx = 295 + s * 365;
+    // Slot Aktif Dinamis (2 slot Lv.1, 3 slot Lv.2, 4 slot Lv.3!)
+    const maxSlots = rt.homeLifeSystem.getMaxProcessingSlots();
+    const totalW = 730;
+    const gap = 10;
+    const cardW = Math.floor((totalW - gap * (maxSlots - 1)) / maxSlots);
+    const leftEdge = 115;
+
+    for (let s = 0; s < maxSlots; s += 1) {
+      const sx = leftEdge + cardW / 2 + s * (cardW + gap);
       const sy = 205;
       const st = rt.homeLifeSystem.getProcessingStatus(s);
 
-      const card = this.scene.add.rectangle(sx, sy, 345, 96, 0x182624, 0.94);
+      const card = this.scene.add.rectangle(sx, sy, cardW, 96, 0x182624, 0.94);
       card.setStrokeStyle(2, st.state === 'completed' ? PALETTE.TROPICAL_SUN : 0x455956);
       this.contentGroup.add(card);
 
-      this._addText(sx - 158, sy - 38, i18n.t('home.procSlotLabel', { num: s + 1 }), {
+      const tLeft = sx - cardW / 2 + 10;
+      const barW = cardW - 22;
+      this._addText(tLeft, sy - 38, i18n.t('home.procSlotLabel', { num: s + 1 }), {
         bold: true,
         color: '#f4c96b',
+        fontSize: '11px',
       });
 
       if (st.state === 'idle') {
-        this._addText(sx - 158, sy - 10, i18n.t('home.procIdle'), { color: '#c9be9f', fontSize: '11px' });
+        this._addText(tLeft, sy - 10, i18n.t('home.procIdle'), {
+          color: '#c9be9f',
+          fontSize: '10px',
+          wrap: cardW - 18,
+        });
       } else if (st.state === 'producing') {
-        this._addText(sx - 158, sy - 14, i18n.t(st.recipe.nameKey), { color: '#4de1c1', fontSize: '12px' });
+        this._addText(tLeft, sy - 14, i18n.t(st.recipe.nameKey), { color: '#4de1c1', fontSize: '10px' });
         this._addText(
-          sx - 158,
+          tLeft,
           sy + 6,
           `${i18n.t('home.remaining')}: ${formatMsShort(st.remainingMs)}`,
-          { color: '#c9be9f', fontSize: '11px' },
+          { color: '#c9be9f', fontSize: '10px' },
         );
-        const barBg = this.scene.add.rectangle(sx, sy + 32, 310, 10, 0x0f1a19);
-        const fillW = Math.max(4, Math.round(310 * st.progress));
-        const barFill = this.scene.add.rectangle(sx - 155 + fillW / 2, sy + 32, fillW, 8, PALETTE.DAYA_CYAN);
+        const barBg = this.scene.add.rectangle(sx, sy + 32, barW, 10, 0x0f1a19);
+        const fillW = Math.max(4, Math.round(barW * st.progress));
+        const barFill = this.scene.add.rectangle(sx - barW / 2 + fillW / 2, sy + 32, fillW, 8, PALETTE.DAYA_CYAN);
         this.contentGroup.add([barBg, barFill]);
       } else {
-        this._addText(sx - 158, sy - 14, `${i18n.t(st.recipe.nameKey)} — ${i18n.t('home.readyLabel')}`, {
+        this._addText(tLeft, sy - 14, `${i18n.t(st.recipe.nameKey)} — ${i18n.t('home.readyLabel')}`, {
           color: '#f4c96b',
           bold: true,
+          fontSize: '10px',
+          wrap: cardW - 18,
         });
-        this._addBtn(sx, sy + 24, 150, 26, i18n.t('home.claimBtn'), () => {
+        this._addBtn(sx, sy + 24, Math.min(138, cardW - 18), 26, i18n.t('home.claimBtn'), () => {
           const res = rt.homeLifeSystem.claimProcessing(s, rt.inventory);
           if (res.ok) {
             const def = getAnyItemDef(res.itemId);
@@ -488,6 +525,7 @@ export class HomeActivityUI {
 
     // Daftar Resep Olah untuk Memulai pada Slot Kosong
     let ry = 278;
+    const speedMult = rt.homeLifeSystem.getSpeedMultiplier();
     for (const r of Object.values(PROCESSING_RECIPES)) {
       const ingStr = r.ingredients
         .map((i) => {
@@ -495,7 +533,8 @@ export class HomeActivityUI {
           return `${def ? i18n.t(def.nameKey) : i.itemId} ${rt.inventory.countItem(i.itemId)}/${i.qty}`;
         })
         .join(' + ');
-      this._addText(left, ry + 4, `${i18n.t(r.nameKey)} ×${r.resultQty} (${formatMsShort(r.durationMs)})`, {
+      const effDur = Math.round(r.durationMs / speedMult);
+      this._addText(left, ry + 4, `${i18n.t(r.nameKey)} ×${r.resultQty} (${formatMsShort(effDur)})`, {
         bold: true,
         color: '#f3ead3',
         fontSize: '12px',
@@ -503,7 +542,9 @@ export class HomeActivityUI {
       this._addText(left, ry + 20, ingStr, { color: '#c9be9f', fontSize: '10px' });
 
       this._addBtn(765, ry + 14, 146, 26, i18n.t('home.startProcBtn'), () => {
-        const freeSlot = rt.homeLifeSystem.processingJobs.findIndex((j) => !j.recipeId);
+        const freeSlot = rt.homeLifeSystem.processingJobs
+          .slice(0, maxSlots)
+          .findIndex((j) => !j.recipeId);
         if (freeSlot < 0) {
           eventBus.emit(EVENTS.UI_TOAST, { message: i18n.t('home.errors.slot_busy'), duration: 2000 });
           return;
@@ -549,14 +590,20 @@ export class HomeActivityUI {
         `${i18n.t('home.restUntil')} ${i18n.t(`time.${p.key}`)}`,
         () => {
           rt.player?.stats?.restoreAll();
+          const restBuff = rt.homeLifeSystem?.getRestBuff();
+          if (restBuff) {
+            rt.player?.stats?.applyConsumableEffect({ buff: restBuff });
+          }
           if (rt.dayNightWeather) {
             rt.dayNightWeather.setMinutesOfDay(p.mins);
           }
           gameState.persistRuntime();
           eventBus.emit(EVENTS.SFX_PLAY, { type: 'chime' });
           eventBus.emit(EVENTS.UI_TOAST, {
-            message: i18n.t('home.restedToast', { period: i18n.t(`time.${p.key}`) }),
-            duration: 2600,
+            message: restBuff
+              ? i18n.t('home.restedWithBuffToast', { period: i18n.t(`time.${p.key}`) })
+              : i18n.t('home.restedToast', { period: i18n.t(`time.${p.key}`) }),
+            duration: 2800,
           });
           this.close();
         },
@@ -677,6 +724,113 @@ export class HomeActivityUI {
         entry.unlocked ? `★ ${i18n.t('home.showcaseDisplayed')}` : i18n.t('home.showcaseNotOwned'),
         { color: entry.unlocked ? '#4de1c1' : '#7c8a87', fontSize: '10px', bold: true },
       );
+    });
+  }
+
+  // --- 8. UPGRADE RUMAH (LV 1 -> 2 -> 3) ---
+  _renderUpgrade(rt) {
+    const left = 115;
+    const curLv = rt.homeLifeSystem.level;
+    this._addText(left, 128, i18n.t('home.upgradeDesc'), { color: '#c9be9f', fontSize: '11px' });
+
+    const tiers = [HOME_UPGRADE_TIERS[1], HOME_UPGRADE_TIERS[2], HOME_UPGRADE_TIERS[3]];
+    tiers.forEach((tier, idx) => {
+      const y = 158 + idx * 96;
+      const isOwned = curLv >= tier.level;
+      const isNext = curLv + 1 === tier.level;
+      const borderColor = isOwned
+        ? PALETTE.DAYA_CYAN
+        : isNext
+          ? PALETTE.TROPICAL_SUN
+          : 0x455956;
+
+      const card = this.scene.add.rectangle(480, y + 40, 730, 84, 0x182624, 0.94);
+      card.setStrokeStyle(2, borderColor);
+      this.contentGroup.add(card);
+
+      const statusTag = isOwned
+        ? `★ ${i18n.t('home.upgradeOwned')}`
+        : isNext
+          ? i18n.t('home.upgradeAvailable')
+          : i18n.t('home.upgradeLocked');
+
+      this._addText(left + 12, y + 8, `Lv.${tier.level} — ${i18n.t(tier.nameKey)}`, {
+        bold: true,
+        color: isOwned ? '#4de1c1' : '#f4c96b',
+        fontSize: '13px',
+      });
+      this._addText(left + 12, y + 26, i18n.t(tier.descKey), {
+        color: '#f3ead3',
+        fontSize: '10px',
+        wrap: 520,
+      });
+      this._addText(left + 12, y + 43, `✦ ${i18n.t(tier.perkKey)}`, {
+        color: '#8fd14f',
+        fontSize: '10px',
+      });
+
+      if (tier.cost && !isOwned) {
+        const parts = [`${tier.cost.keping} ${i18n.t('currencies.keping')}`];
+        if (tier.cost.serpihanDaya > 0) {
+          parts.push(`${tier.cost.serpihanDaya} ${i18n.t('currencies.serpihan_daya')}`);
+        }
+        for (const req of tier.cost.items || []) {
+          const def = getAnyItemDef(req.itemId);
+          const have = rt.inventory.countItem(req.itemId);
+          parts.push(`${def ? i18n.t(def.nameKey) : req.itemId} ${have}/${req.qty}`);
+        }
+        this._addText(left + 12, y + 60, `${i18n.t('home.upgradeCostLabel')}: ${parts.join('  •  ')}`, {
+          color: '#f4c96b',
+          fontSize: '10px',
+        });
+      }
+
+      if (isNext) {
+        const check = rt.homeLifeSystem.canUpgrade(rt.inventory, rt.economy);
+        this._addBtn(
+          762,
+          y + 40,
+          144,
+          34,
+          i18n.t('home.upgradeBtn'),
+          () => {
+            const res = rt.homeLifeSystem.upgradeHome(rt.inventory, rt.economy);
+            if (res.ok) {
+              gameState.persistRuntime();
+              eventBus.emit(EVENTS.UI_TOAST, {
+                message: i18n.t('home.upgradedToast', {
+                  tier: i18n.t(res.tier.nameKey),
+                  level: res.level,
+                }),
+                duration: 3200,
+              });
+            } else {
+              eventBus.emit(EVENTS.UI_TOAST, {
+                message: i18n.t(`home.errors.${res.reason}`),
+                tone: 'danger',
+                duration: 2200,
+              });
+            }
+            this._renderBody();
+          },
+          '11px',
+        );
+        if (!check.ok) {
+          this._addText(762, y + 66, statusTag, {
+            originX: 0.5,
+            color: '#c9be9f',
+            fontSize: '9px',
+          });
+        }
+      } else {
+        this._addText(762, y + 40, statusTag, {
+          originX: 0.5,
+          originY: 0.5,
+          bold: true,
+          color: isOwned ? '#4de1c1' : '#7c8a87',
+          fontSize: '11px',
+        });
+      }
     });
   }
 

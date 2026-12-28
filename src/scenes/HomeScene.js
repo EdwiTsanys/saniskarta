@@ -130,6 +130,7 @@ export class HomeScene extends Phaser.Scene {
     this._buildStations();
     this._rebuildFurnitureVisuals();
     this._buildGardenVisuals();
+    this._refreshHomeTierAura();
 
     // Prompt interaksi [E]
     this.promptText = this.add
@@ -186,6 +187,7 @@ export class HomeScene extends Phaser.Scene {
       eventBus.on(EVENTS.HOME_UPDATED, () => {
         this._rebuildFurnitureVisuals();
         this._refreshGardenVisuals();
+        this._refreshHomeTierAura();
       }),
       eventBus.on(EVENTS.HOME_EXIT_REQUEST, () => this._exitToDesa()),
       eventBus.on(EVENTS.FAST_TRAVEL_REQUEST, ({ regionId, spawnKey }) => {
@@ -203,6 +205,27 @@ export class HomeScene extends Phaser.Scene {
     ];
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this._cleanup());
+  }
+
+  _refreshHomeTierAura() {
+    if (this._tierAura && this._tierAura.scene) {
+      this._tierAura.destroy();
+      this._tierAura = null;
+    }
+    const lv = this.homeLifeSystem?.level || 1;
+    if (lv < 2) return;
+    const color = lv >= 3 ? PALETTE.DAYA_CYAN : PALETTE.TROPICAL_SUN;
+    this._tierAura = this.add
+      .circle(12.5 * 16, 6.8 * 16, lv >= 3 ? 58 : 42, color, lv >= 3 ? 0.14 : 0.1)
+      .setDepth(4);
+    this.tweens.add({
+      targets: this._tierAura,
+      alpha: lv >= 3 ? 0.22 : 0.16,
+      scale: 1.08,
+      duration: 1800,
+      yoyo: true,
+      repeat: -1,
+    });
   }
 
   _buildStations() {
@@ -415,6 +438,8 @@ export class HomeScene extends Phaser.Scene {
     this.collisionManager?.destroy();
     this.tilemapManager?.destroy();
     this.depthSortManager?.clear();
+    if (this._tierAura && this._tierAura.scene) this._tierAura.destroy();
+    this._tierAura = null;
     if (this.promptText && this.promptText.scene) this.promptText.destroy();
   }
 }

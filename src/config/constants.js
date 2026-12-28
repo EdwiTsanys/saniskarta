@@ -150,6 +150,10 @@ export const EVENTS = {
   // Achievements & Titles (v1.1)
   ACHIEVEMENT_UNLOCKED: 'achievement:unlocked',
   ACHIEVEMENT_UPDATED: 'achievement:updated',
+  // Village Shop & Home Upgrade (v1.2)
+  SHOP_OPEN: 'ui:shop_open',
+  SHOP_TRANSACTION: 'shop:transaction',
+  HOME_UPGRADED: 'home:upgraded',
 };
 
 export const PALETTE = {
