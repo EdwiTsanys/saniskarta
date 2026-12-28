@@ -114,9 +114,9 @@ export class WorldInfoHUD {
   _buildTopLeftWidgets() {
     // 1. Tombol Gerigi Pengaturan di pojok kiri atas (badge ESC)
     this.btnSettings = this._createIconButton({
-      x: 28,
-      y: 28,
-      size: 34,
+      x: 30,
+      y: 30,
+      size: 40,
       badge: 'ESC',
       drawIcon: (g, cx, cy) => {
         // Ikon gerigi pixel-art
@@ -217,16 +217,16 @@ export class WorldInfoHUD {
   }
 
   _buildTopRightIconBar() {
-    // Ringkas: hanya 3 ikon inti (Tas [I], Tempa [K], Toggle Analog [HP])
-    // karena Karakter [C] di klik kotak HP/Nama, Peta [M] di Mini-Map kiri, & Jurnal [L] di Tracker kiri
-    const startX = VIEWPORT.WIDTH - 116;
-    const y = 28;
-    const step = 42;
+    // Ringkas & besar untuk jari HP: Tas [I], Tempa [K], Toggle Analog [HP], & Fullscreen [⛶]
+    const startX = VIEWPORT.WIDTH - 178;
+    const y = 30;
+    const step = 48;
 
     // 1. Tas & Perlengkapan [I]
     this.btnInv = this._createIconButton({
       x: startX,
       y,
+      size: 40,
       badge: 'I',
       drawIcon: (g, cx, cy) => {
         // Ikon tas petualang pixel-art
@@ -246,6 +246,7 @@ export class WorldInfoHUD {
     this.btnCraft = this._createIconButton({
       x: startX + step,
       y,
+      size: 40,
       badge: 'K',
       drawIcon: (g, cx, cy) => {
         // Ikon paron / palu tempa
@@ -263,6 +264,7 @@ export class WorldInfoHUD {
     this.btnTouchToggle = this._createIconButton({
       x: startX + step * 2,
       y,
+      size: 40,
       badge: 'HP',
       drawIcon: (g, cx, cy) => {
         // Ikon joystick / gamepad
@@ -285,17 +287,38 @@ export class WorldInfoHUD {
       },
     });
 
+    // 4. Tombol Fullscreen + Kunci Landscape di HP [⛶]
+    this.btnFullscreen = this._createIconButton({
+      x: startX + step * 3,
+      y,
+      size: 40,
+      badge: '⛶',
+      drawIcon: (g, cx, cy) => {
+        g.fillStyle(0xf3ead3, 1);
+        // 4 sudut layar penuh
+        g.fillRect(cx - 8, cy - 8, 6, 2);
+        g.fillRect(cx - 8, cy - 8, 2, 6);
+        g.fillRect(cx + 2, cy - 8, 6, 2);
+        g.fillRect(cx + 6, cy - 8, 2, 6);
+        g.fillRect(cx - 8, cy + 6, 6, 2);
+        g.fillRect(cx - 8, cy + 2, 2, 6);
+        g.fillRect(cx + 2, cy + 6, 6, 2);
+        g.fillRect(cx + 6, cy + 2, 2, 6);
+      },
+      onClick: () => this._toggleFullscreen(),
+    });
+
     // Bar Waktu, Cuaca, & Mata Uang di bawah deretan ikon kanan atas
     this.infoBg = this.scene.add.graphics();
     this.envText = this.scene.add
-      .text(VIEWPORT.WIDTH - 16, 54, '', {
+      .text(VIEWPORT.WIDTH - 14, 58, '', {
         fontFamily: 'Courier New, monospace',
         fontSize: '10px',
         color: '#f3ead3',
       })
       .setOrigin(1, 0);
     this.walletText = this.scene.add
-      .text(VIEWPORT.WIDTH - 16, 68, '', {
+      .text(VIEWPORT.WIDTH - 14, 72, '', {
         fontFamily: 'Courier New, monospace',
         fontSize: '10px',
         fontStyle: 'bold',
@@ -304,6 +327,29 @@ export class WorldInfoHUD {
       .setOrigin(1, 0);
 
     this.root.add([this.infoBg, this.envText, this.walletText]);
+  }
+
+  async _toggleFullscreen() {
+    if (typeof document === 'undefined') return;
+    try {
+      if (!document.fullscreenElement) {
+        const el = document.documentElement;
+        if (el.requestFullscreen) {
+          await el.requestFullscreen();
+        } else if (el.webkitRequestFullscreen) {
+          el.webkitRequestFullscreen();
+        }
+        // Coba kunci layar ke Landscape saat masuk fullscreen di HP
+        if (window.screen?.orientation?.lock) {
+          window.screen.orientation.lock('landscape').catch(() => {});
+        }
+      } else if (document.exitFullscreen) {
+        await document.exitFullscreen();
+      }
+      setTimeout(() => this.scene?.scale?.refresh(), 180);
+    } catch {
+      // Abaikan jika browser iOS tidak mendukung Fullscreen API
+    }
   }
 
   _drawMiniMapTerrain() {
@@ -430,9 +476,9 @@ export class WorldInfoHUD {
     const w = Math.max(Math.ceil(this.envText.width), Math.ceil(this.walletText.width)) + 16;
     this.infoBg.clear();
     this.infoBg.fillStyle(PALETTE.WOOD_DARK, 0.84);
-    this.infoBg.fillRect(VIEWPORT.WIDTH - w - 10, 50, w, 34);
+    this.infoBg.fillRect(VIEWPORT.WIDTH - w - 10, 54, w, 34);
     this.infoBg.lineStyle(1, PALETTE.WOOD_BORDER, 0.65);
-    this.infoBg.strokeRect(VIEWPORT.WIDTH - w - 10, 50, w, 34);
+    this.infoBg.strokeRect(VIEWPORT.WIDTH - w - 10, 54, w, 34);
   }
 
   update(deltaMs) {

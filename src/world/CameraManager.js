@@ -1,8 +1,10 @@
 import { VIEWPORT } from '../config/constants.js';
+import { virtualInput } from '../core/VirtualInputState.js';
 
 /**
  * CameraManager: kamera mengikuti pemain secara halus, terkunci pada batas map,
  * dengan roundPixels agar pixel art tidak blur maupun jitter.
+ * Di perangkat sentuh/HP, zoom sedikit diperdekat agar karakter & dunia tetap besar & jelas.
  */
 export class CameraManager {
   /**
@@ -14,7 +16,8 @@ export class CameraManager {
   }
 
   setup(worldWidth, worldHeight, target, zoom = VIEWPORT.WORLD_ZOOM) {
-    this.camera.setZoom(zoom);
+    const effectiveZoom = virtualInput.touchEnabled ? Math.max(zoom, 3.1) : zoom;
+    this.camera.setZoom(effectiveZoom);
     this.camera.setRoundPixels(true);
     this.camera.setBounds(0, 0, worldWidth, worldHeight);
 

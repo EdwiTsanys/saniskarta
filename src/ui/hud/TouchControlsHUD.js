@@ -19,9 +19,9 @@ export class TouchControlsHUD {
     this._analogPointerId = null;
     this._attackPointerId = null;
 
-    this.analogCenter = { x: 92, y: VIEWPORT.HEIGHT - 92 };
-    this.analogRadius = 50;
-    this.knobRadius = 20;
+    this.analogCenter = { x: 102, y: VIEWPORT.HEIGHT - 98 };
+    this.analogRadius = 60;
+    this.knobRadius = 24;
 
     this._buildAnalog();
     this._buildActionButtons();
@@ -130,22 +130,22 @@ export class TouchControlsHUD {
   }
 
   _buildActionButtons() {
-    // 1. Tombol Serang Besar (kanan bawah — tap/tahan Charged Attack)
+    // 1. Tombol Serang Besar (kanan bawah — tap/tahan Charged Attack, lega untuk jempol HP)
     this.btnAttack = this._createRoundActionBtn({
-      x: VIEWPORT.WIDTH - 66,
-      y: VIEWPORT.HEIGHT - 70,
-      radius: 34,
+      x: VIEWPORT.WIDTH - 70,
+      y: VIEWPORT.HEIGHT - 74,
+      radius: 42,
       fillColor: 0x3b1f1a,
       borderColor: PALETTE.TROPICAL_SUN,
       badge: 'J',
       drawIcon: (g, cx, cy) => {
-        // Ikon pedang menyilang pixel-art
+        // Ikon pedang besar pixel-art
         g.fillStyle(0xf3ead3, 1);
-        g.fillRect(cx - 2, cy - 14, 4, 18);
+        g.fillRect(cx - 3, cy - 17, 6, 22);
         g.fillStyle(0xf4c96b, 1);
-        g.fillRect(cx - 8, cy + 4, 16, 3);
+        g.fillRect(cx - 10, cy + 5, 20, 4);
         g.fillStyle(0x96653d, 1);
-        g.fillRect(cx - 2, cy + 7, 4, 7);
+        g.fillRect(cx - 3, cy + 9, 6, 8);
       },
       onDown: (pointer) => {
         this._attackPointerId = pointer.id;
@@ -161,58 +161,55 @@ export class TouchControlsHUD {
 
     // 2. Tombol Dodge (kiri bawah tombol Serang)
     this.btnDodge = this._createRoundActionBtn({
-      x: VIEWPORT.WIDTH - 142,
-      y: VIEWPORT.HEIGHT - 46,
-      radius: 23,
+      x: VIEWPORT.WIDTH - 156,
+      y: VIEWPORT.HEIGHT - 48,
+      radius: 28,
       fillColor: 0x162e2a,
       borderColor: PALETTE.STAMINA_GREEN,
       badge: 'SPC',
       drawIcon: (g, cx, cy) => {
-        // Garis kecepatan dash
         g.fillStyle(0x8fd14f, 1);
-        g.fillRect(cx - 9, cy - 5, 12, 2);
-        g.fillRect(cx - 6, cy, 14, 2);
-        g.fillRect(cx - 9, cy + 5, 12, 2);
-        g.fillRect(cx + 5, cy - 3, 4, 8);
+        g.fillRect(cx - 11, cy - 6, 14, 3);
+        g.fillRect(cx - 7, cy - 1, 16, 3);
+        g.fillRect(cx - 11, cy + 5, 14, 3);
+        g.fillRect(cx + 6, cy - 4, 5, 10);
       },
       onDown: () => virtualInput.queueDodge(),
     });
 
     // 3. Tombol Interaksi [E] (kiri atas tombol Serang)
     this.btnInteract = this._createRoundActionBtn({
-      x: VIEWPORT.WIDTH - 144,
-      y: VIEWPORT.HEIGHT - 118,
-      radius: 23,
+      x: VIEWPORT.WIDTH - 158,
+      y: VIEWPORT.HEIGHT - 126,
+      radius: 28,
       fillColor: 0x1b332f,
       borderColor: PALETTE.DAYA_CYAN,
       badge: 'E',
       drawIcon: (g, cx, cy) => {
-        // Ikon kilau interaksi
         g.fillStyle(0x4de1c1, 1);
-        g.fillRect(cx - 2, cy - 9, 4, 18);
-        g.fillRect(cx - 9, cy - 2, 18, 4);
+        g.fillRect(cx - 3, cy - 11, 6, 22);
+        g.fillRect(cx - 11, cy - 3, 22, 6);
         g.fillStyle(0xf3ead3, 1);
-        g.fillRect(cx - 2, cy - 2, 4, 4);
+        g.fillRect(cx - 3, cy - 3, 6, 6);
       },
       onDown: () => virtualInput.queueInteract(),
     });
 
     // 4. Tombol Tukar Senjata [TAB] (di atas tombol Serang)
     this.btnSwap = this._createRoundActionBtn({
-      x: VIEWPORT.WIDTH - 66,
-      y: VIEWPORT.HEIGHT - 146,
-      radius: 20,
+      x: VIEWPORT.WIDTH - 68,
+      y: VIEWPORT.HEIGHT - 162,
+      radius: 24,
       fillColor: 0x261d17,
       borderColor: PALETTE.WOOD_BORDER,
       badge: 'TAB',
       drawIcon: (g, cx, cy) => {
-        // Panah tukar dua arah
         g.fillStyle(0xf4c96b, 1);
-        g.fillRect(cx - 7, cy - 4, 12, 2);
-        g.fillRect(cx + 3, cy - 6, 3, 6);
+        g.fillRect(cx - 8, cy - 5, 14, 3);
+        g.fillRect(cx + 3, cy - 8, 4, 8);
         g.fillStyle(0x4de1c1, 1);
-        g.fillRect(cx - 5, cy + 3, 12, 2);
-        g.fillRect(cx - 6, cy + 1, 3, 6);
+        g.fillRect(cx - 6, cy + 3, 14, 3);
+        g.fillRect(cx - 8, cy, 4, 8);
       },
       onDown: () => virtualInput.queueSwapWeapon(),
     });
