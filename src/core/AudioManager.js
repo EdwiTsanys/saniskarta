@@ -107,6 +107,31 @@ const BGM_THEMES = {
       [261.63, 0],
     ],
   },
+  pesisir_selatan: {
+    stepMs: 410,
+    wave: 'triangle',
+    melodyGain: 0.075,
+    bassGain: 0.058,
+    // Pesisir Selatan — irama bahari Slendro cerah berombak
+    steps: [
+      [392.0, 146.83],
+      [440.0, 0],
+      [523.25, 0],
+      [587.33, 0],
+      [523.25, 196.0],
+      [440.0, 0],
+      [392.0, 0],
+      [0, 0],
+      [329.63, 164.81],
+      [392.0, 0],
+      [440.0, 0],
+      [523.25, 0],
+      [440.0, 146.83],
+      [392.0, 0],
+      [329.63, 0],
+      [293.66, 0],
+    ],
+  },
   dungeon: {
     stepMs: 520,
     wave: 'triangle',
@@ -290,7 +315,9 @@ class AudioManager {
     if (sk === SCENES.DUNGEON) return 'dungeon';
     if (sk === SCENES.WORLD) {
       const regionId = gameState.saveData?.world?.currentRegionId || 'desa_awal';
-      return regionId === 'hutan_purba' ? 'hutan_purba' : 'desa_awal';
+      if (regionId === 'hutan_purba') return 'hutan_purba';
+      if (regionId === 'pesisir_selatan') return 'pesisir_selatan';
+      return 'desa_awal';
     }
     return 'title';
   }

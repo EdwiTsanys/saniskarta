@@ -63,6 +63,21 @@ export const NPC_DATABASE = {
       night: { x: 17 * 16, y: 14.5 * 16 },
     },
   },
+  juragan_bahari: {
+    id: 'juragan_bahari',
+    regionId: 'pesisir_selatan',
+    nameKey: 'npcs.juragan_bahari.name',
+    roleKey: 'npcs.juragan_bahari.role',
+    textureKey: 'px_npc_bahari',
+    accentColor: '#4dc4d9',
+    interactRange: 36,
+    schedule: {
+      morning: { x: 16.8 * 16, y: 22.5 * 16 },
+      noon: { x: 17.2 * 16, y: 19.5 * 16 },
+      evening: { x: 16.8 * 16, y: 23.5 * 16 },
+      night: { x: 21 * 16, y: 14 * 16 },
+    },
+  },
 };
 
 export function getNpcsForRegion(regionId) {

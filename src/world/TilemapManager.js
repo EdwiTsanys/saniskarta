@@ -1,5 +1,5 @@
 import { VIEWPORT } from '../config/constants.js';
-import { ensureDesaAwalTileset } from './TilesetGenerator.js';
+import { ensureDesaAwalTileset, ensurePesisirSelatanTileset } from './TilesetGenerator.js';
 
 /**
  * TilemapManager: memuat map Tiled JSON, membangun layer tile (ground, paths, water,
@@ -26,6 +26,7 @@ export class TilemapManager {
    */
   build(mapKey, tilesetName = 'tileset_desa_awal', tilesetTextureKey = 'tileset_desa_awal') {
     ensureDesaAwalTileset(this.scene);
+    ensurePesisirSelatanTileset(this.scene);
 
     this.map = this.scene.make.tilemap({ key: mapKey });
     const tileset = this.map.addTilesetImage(tilesetName, tilesetTextureKey, 16, 16, 0, 0);

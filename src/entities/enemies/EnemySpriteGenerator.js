@@ -135,4 +135,57 @@ export function ensureEnemyTextures(scene) {
     px(ctx, 20, 20, 4, 5, '#4de1c1');
     px(ctx, 21, 21, 2, 3, '#e3fff8');
   });
+
+  // 6. Kepiting Karang (24x20 — cangkang koral merah-oranye lapis batu laut)
+  makeTex(scene, 'px_enemy_crab', 24, 20, (ctx) => {
+    px(ctx, 3, 15, 18, 4, 'rgba(10, 20, 22, 0.36)');
+    px(ctx, 2, 13, 3, 3, '#963426');
+    px(ctx, 19, 13, 3, 3, '#963426');
+    px(ctx, 4, 15, 2, 3, '#732419');
+    px(ctx, 18, 15, 2, 3, '#732419');
+    px(ctx, 1, 7, 5, 5, '#c94a38');
+    px(ctx, 18, 7, 5, 5, '#c94a38');
+    px(ctx, 2, 6, 3, 2, '#f27d3b');
+    px(ctx, 19, 6, 3, 2, '#f27d3b');
+    px(ctx, 5, 5, 14, 10, '#6e231a');
+    px(ctx, 6, 6, 12, 8, '#c94a38');
+    px(ctx, 8, 4, 8, 4, '#e67349');
+    px(ctx, 9, 5, 4, 2, '#f4c96b');
+    px(ctx, 8, 9, 2, 2, '#fff5b8');
+    px(ctx, 14, 9, 2, 2, '#fff5b8');
+  });
+
+  // 7. Ubur-Ubur Noda (20x24 — melayang berpendar ungu-cyan di pantai)
+  makeTex(scene, 'px_enemy_jelly', 20, 24, (ctx) => {
+    px(ctx, 5, 20, 10, 3, 'rgba(10, 20, 24, 0.28)');
+    px(ctx, 6, 13, 2, 7, '#6a35a3');
+    px(ctx, 9, 14, 2, 8, '#4de1c1');
+    px(ctx, 12, 13, 2, 7, '#6a35a3');
+    px(ctx, 4, 5, 12, 9, '#3e1e66');
+    px(ctx, 5, 4, 10, 8, '#8b4bc9');
+    px(ctx, 7, 3, 6, 5, '#b885f0');
+    px(ctx, 8, 6, 4, 3, '#4de1c1');
+    px(ctx, 6, 9, 2, 2, '#e8fffb');
+    px(ctx, 12, 9, 2, 2, '#e8fffb');
+  });
+
+  // 8. Penjaga Watu Layar (30x34 — Elite Karang-Layar Pesisir Selatan)
+  makeTex(scene, 'px_enemy_watu_sentinel', 30, 34, (ctx) => {
+    px(ctx, 4, 28, 22, 5, 'rgba(8, 16, 20, 0.48)');
+    px(ctx, 7, 23, 5, 7, '#3f4e54');
+    px(ctx, 18, 23, 5, 7, '#3f4e54');
+    px(ctx, 5, 9, 20, 16, '#293438');
+    px(ctx, 6, 10, 18, 14, '#566870');
+    px(ctx, 8, 11, 14, 10, '#728791');
+    px(ctx, 11, 2, 8, 9, '#627680');
+    px(ctx, 13, 1, 4, 4, '#96aeb8');
+    px(ctx, 2, 12, 4, 11, '#47575e');
+    px(ctx, 24, 12, 4, 11, '#47575e');
+    px(ctx, 2, 11, 4, 3, '#e87ca8');
+    px(ctx, 24, 11, 4, 3, '#e87ca8');
+    px(ctx, 12, 15, 6, 5, '#1a7396');
+    px(ctx, 14, 16, 2, 3, '#4de1c1');
+    px(ctx, 10, 11, 2, 2, '#f4c96b');
+    px(ctx, 18, 11, 2, 2, '#f4c96b');
+  });
 }

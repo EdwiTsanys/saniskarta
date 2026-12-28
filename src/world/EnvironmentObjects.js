@@ -59,6 +59,21 @@ const OBJECT_SPECS = {
     colliders: [{ ox: 0, oy: -12, w: 56, h: 20 }],
     labelOffsetY: -64,
   },
+  px_palm_tree: {
+    colliders: [{ ox: 0, oy: -6, w: 10, h: 8 }],
+    sway: 0.032,
+  },
+  px_watu_layar: {
+    colliders: [{ ox: 0, oy: -12, w: 36, h: 16 }],
+    labelOffsetY: -62,
+  },
+  px_fishing_boat: {
+    colliders: [{ ox: 0, oy: -8, w: 34, h: 12 }],
+    labelOffsetY: -30,
+  },
+  px_coral_rock: {
+    colliders: [{ ox: 0, oy: -5, w: 14, h: 9 }],
+  },
 };
 
 /**

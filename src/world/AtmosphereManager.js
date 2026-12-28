@@ -54,14 +54,14 @@ export class AtmosphereManager {
     }
 
     this._mistBands = [];
-    if (atmosphereTheme === 'emerald_mystic') {
+    if (atmosphereTheme === 'emerald_mystic' || atmosphereTheme === 'coastal_breeze') {
       for (let i = 0; i < 5; i += 1) {
         this._mistBands.push({
           x: i * 240,
           y: 120 + i * 76,
           w: 260,
-          h: 34,
-          speed: 8 + (i % 3) * 4,
+          h: atmosphereTheme === 'coastal_breeze' ? 22 : 34,
+          speed: (atmosphereTheme === 'coastal_breeze' ? 14 : 8) + (i % 3) * 4,
         });
       }
     }

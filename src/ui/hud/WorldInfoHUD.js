@@ -510,7 +510,7 @@ export class WorldInfoHUD {
     } else if (sk === SCENES.DUNGEON) {
       worldW = 44 * 16;
       worldH = 36 * 16;
-    } else if (regionId === 'hutan_purba') {
+    } else if (regionId === 'hutan_purba' || regionId === 'pesisir_selatan') {
       worldW = 48 * 16;
       worldH = 34 * 16;
     }

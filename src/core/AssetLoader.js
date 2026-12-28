@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import desaAwalMapData from '../assets/maps/desa-awal.json';
 import guaTirtaMapData from '../assets/maps/gua-tirta-purba.json';
 import hutanPurbaMapData from '../assets/maps/hutan-purba.json';
+import pesisirSelatanMapData from '../assets/maps/pesisir-selatan.json';
 import rumahPemainMapData from '../assets/maps/rumah-pemain.json';
 
 /**
@@ -19,6 +20,10 @@ export const ASSET_MANIFEST = {
     {
       key: 'map_hutan_purba',
       data: hutanPurbaMapData,
+    },
+    {
+      key: 'map_pesisir_selatan',
+      data: pesisirSelatanMapData,
     },
     {
       key: 'map_gua_tirta_purba',

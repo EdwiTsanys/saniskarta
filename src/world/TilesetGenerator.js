@@ -758,3 +758,165 @@ export function ensureHomeTileset(scene) {
     px(ctx, 4, 12, 8, 2, '#c9a152');
   });
 }
+
+/**
+ * Menghasilkan tileset Pesisir Selatan (256x16 px) + objek pantai Nusantara
+ * (Pohon Kelapa, Monolit Watu Layar, Perahu Nelayan, & Batu Karang).
+ */
+export function ensurePesisirSelatanTileset(scene) {
+  if (!scene.textures.exists('tileset_pesisir_selatan')) {
+    const tex = scene.textures.createCanvas('tileset_pesisir_selatan', 256, 16);
+    const ctx = tex.getContext();
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, 256, 16);
+
+    // Tile 1 (0): coastal_grass_base
+    px(ctx, 0, 0, 16, 16, '#5c9c56');
+    px(ctx, 3, 3, 2, 2, '#72b565');
+    px(ctx, 11, 10, 2, 2, '#498247');
+
+    // Tile 2 (16): coastal_grass_sunlit
+    px(ctx, 16, 0, 16, 16, '#6aad5e');
+    px(ctx, 19, 4, 3, 2, '#85c470');
+    px(ctx, 26, 11, 2, 2, '#54914e');
+
+    // Tile 3 (32): coastal_grass_tuft
+    px(ctx, 32, 0, 16, 16, '#5c9c56');
+    px(ctx, 36, 7, 1, 3, '#3d7340');
+    px(ctx, 38, 6, 1, 4, '#85c470');
+    px(ctx, 43, 10, 1, 3, '#3d7340');
+
+    // Tile 4 (48): sandy_dirt_path
+    px(ctx, 48, 0, 16, 16, '#cfa972');
+    px(ctx, 51, 3, 3, 2, '#e3be86');
+    px(ctx, 58, 9, 3, 2, '#b38c56');
+    px(ctx, 53, 12, 2, 1, '#e3be86');
+
+    // Tile 5 (64): coral_stone_plaza
+    px(ctx, 64, 0, 16, 16, '#9e9c8c');
+    px(ctx, 65, 1, 6, 6, '#b5b2a0');
+    px(ctx, 73, 1, 6, 6, '#aba896');
+    px(ctx, 65, 9, 6, 6, '#a6a392');
+    px(ctx, 73, 9, 6, 6, '#b8b5a4');
+    px(ctx, 64, 7, 16, 1, '#7a786b');
+    px(ctx, 71, 0, 1, 16, '#7a786b');
+
+    // Tile 6 (80): deep_ocean_wave
+    px(ctx, 80, 0, 16, 16, '#1a7396');
+    px(ctx, 82, 4, 6, 1, '#4dc4d9');
+    px(ctx, 88, 11, 5, 1, '#3aa8c4');
+    px(ctx, 83, 13, 4, 1, '#125a78');
+
+    // Tile 7 (96): surf_foam_edge
+    px(ctx, 96, 0, 16, 16, '#2694b5');
+    px(ctx, 96, 0, 16, 3, '#d9f8ff');
+    px(ctx, 98, 4, 5, 1, '#9be8f5');
+    px(ctx, 105, 8, 6, 1, '#68d0e3');
+
+    // Tile 8 (112): wooden_pier_planks
+    px(ctx, 112, 0, 16, 16, '#6e4a29');
+    for (let py = 1; py < 16; py += 4) {
+      px(ctx, 113, py, 14, 3, '#a67442');
+      px(ctx, 113, py, 14, 1, '#c4915a');
+    }
+    px(ctx, 112, 0, 2, 16, '#4d311a');
+    px(ctx, 126, 0, 2, 16, '#4d311a');
+
+    // Tile 9 (128): golden_beach_sand
+    px(ctx, 128, 0, 16, 16, '#e3c386');
+    px(ctx, 131, 4, 3, 2, '#f0d59c');
+    px(ctx, 139, 10, 2, 2, '#c9a66b');
+
+    // Tile 10 (144): sand_with_shells
+    px(ctx, 144, 0, 16, 16, '#e3c386');
+    px(ctx, 148, 5, 3, 2, '#f5eee0');
+    px(ctx, 149, 6, 1, 1, '#d98a73');
+    px(ctx, 154, 11, 2, 2, '#c9a66b');
+
+    // Tile 11 (160): beach_morning_glory
+    px(ctx, 164, 9, 1, 4, '#367a42');
+    px(ctx, 163, 7, 3, 3, '#e87ca8');
+    px(ctx, 164, 8, 1, 1, '#fff0b3');
+    px(ctx, 171, 10, 2, 2, '#f5eee0');
+
+    // Tile 12 (176): sea_daya_blossom
+    px(ctx, 181, 9, 1, 4, '#1e6e63');
+    px(ctx, 179, 6, 5, 4, 'rgba(77, 225, 193, 0.4)');
+    px(ctx, 180, 7, 3, 2, '#4de1c1');
+    px(ctx, 181, 7, 1, 1, '#e8fffb');
+
+    // Tile 16 (240): collision_solid
+    px(ctx, 240, 0, 16, 16, 'rgba(220, 50, 50, 0.45)');
+    tex.refresh();
+  }
+
+  // Pohon Kelapa Pesisir (32x46)
+  makeTex(scene, 'px_palm_tree', 32, 46, (ctx) => {
+    px(ctx, 8, 39, 16, 5, 'rgba(10, 20, 20, 0.3)');
+    // Batang melengkung khas kelapa Nusantara
+    px(ctx, 14, 34, 4, 8, '#7a5230');
+    px(ctx, 13, 27, 4, 8, '#8c6139');
+    px(ctx, 14, 20, 4, 8, '#7a5230');
+    px(ctx, 15, 14, 4, 7, '#8c6139');
+    // Kelapa di bawah pelepah
+    px(ctx, 13, 14, 3, 3, '#5c3c1e');
+    px(ctx, 17, 15, 3, 3, '#6e4926');
+    // Pelepah daun menjuntai 5 arah
+    px(ctx, 2, 10, 14, 4, '#2d7a42');
+    px(ctx, 4, 8, 11, 3, '#46a358');
+    px(ctx, 16, 9, 14, 4, '#2d7a42');
+    px(ctx, 17, 7, 11, 3, '#46a358');
+    px(ctx, 7, 4, 18, 4, '#398f4d');
+    px(ctx, 10, 2, 12, 3, '#67c46a');
+    px(ctx, 3, 14, 8, 3, '#246336');
+    px(ctx, 21, 13, 8, 3, '#246336');
+  });
+
+  // Monolit Watu Layar (48x58 — karang purba berbentuk layar kapal Dampo Awang dengan rune Daya)
+  makeTex(scene, 'px_watu_layar', 48, 58, (ctx) => {
+    px(ctx, 4, 48, 40, 8, 'rgba(10, 20, 22, 0.42)');
+    // Alas karang kokoh
+    px(ctx, 6, 40, 36, 12, '#4a5559');
+    px(ctx, 8, 38, 32, 10, '#627075');
+    // Bentuk layar batu menjulang ke langit
+    px(ctx, 12, 24, 26, 16, '#58666b');
+    px(ctx, 15, 14, 20, 12, '#6d7c82');
+    px(ctx, 19, 6, 12, 10, '#7d8e94');
+    px(ctx, 22, 2, 6, 6, '#96a8ad');
+    // Sisi bayangan & lumut laut
+    px(ctx, 12, 26, 6, 14, '#3e494d');
+    px(ctx, 30, 36, 8, 5, '#2f7a5c');
+    // Ukiran rune Daya Saniskara bercahaya di tengah layar batu
+    px(ctx, 22, 14, 4, 20, '#4de1c1');
+    px(ctx, 18, 22, 12, 4, '#4de1c1');
+    px(ctx, 23, 21, 2, 6, '#e8fffb');
+    px(ctx, 23, 10, 2, 2, '#f4c96b');
+  });
+
+  // Perahu Nelayan Nusantara tertambat di dermaga (42x26)
+  makeTex(scene, 'px_fishing_boat', 42, 26, (ctx) => {
+    px(ctx, 3, 18, 36, 6, 'rgba(12, 45, 64, 0.45)');
+    // Lambung perahu kayu bercadik
+    px(ctx, 4, 11, 34, 9, '#5e3820');
+    px(ctx, 6, 10, 30, 8, '#8f5a34');
+    px(ctx, 8, 12, 26, 4, '#b87c4b');
+    // Haluan melengkung khas perahu Nusantara
+    px(ctx, 2, 9, 4, 6, '#c9a152');
+    px(ctx, 36, 9, 4, 6, '#c9a152');
+    // Tiang & layar terlipat
+    px(ctx, 20, 2, 2, 12, '#6e4726');
+    px(ctx, 14, 4, 14, 5, '#f3ead3');
+    px(ctx, 16, 6, 10, 2, '#c94a38');
+  });
+
+  // Batu Karang Pesisir berkerang (20x18)
+  makeTex(scene, 'px_coral_rock', 20, 18, (ctx) => {
+    px(ctx, 2, 12, 16, 4, 'rgba(10, 20, 22, 0.32)');
+    px(ctx, 2, 6, 16, 8, '#5a686e');
+    px(ctx, 4, 4, 12, 7, '#798991');
+    px(ctx, 6, 5, 4, 3, '#97a9b0');
+    // Aksen koral merah muda & lumut laut
+    px(ctx, 12, 6, 3, 3, '#e87ca8');
+    px(ctx, 4, 10, 4, 2, '#3b8c7c');
+  });
+}

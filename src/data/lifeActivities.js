@@ -65,6 +65,17 @@ export const COOKING_RECIPES = [
       { itemId: 'bunga_daya', qty: 1 },
     ],
   },
+  {
+    id: 'cook_gulai_kakap',
+    resultItemId: 'gulai_kakap',
+    resultQty: 1,
+    nameKey: 'items.gulai_kakap.name',
+    descKey: 'items.gulai_kakap.desc',
+    ingredients: [
+      { itemId: 'ikan_kakap_karang', qty: 1 },
+      { itemId: 'rimpang_kunyit', qty: 1 },
+    ],
+  },
 ];
 
 export const FISHING_TABLES = {
@@ -77,6 +88,11 @@ export const FISHING_TABLES = {
     { itemId: 'ikan_gabus', weight: 46, rainBonus: 0, exp: 20 },
     { itemId: 'ikan_baung_daya', weight: 36, rainBonus: 20, exp: 34 },
     { itemId: 'bunga_daya', weight: 18, rainBonus: 6, exp: 18 },
+  ],
+  pesisir_selatan: [
+    { itemId: 'ikan_kakap_karang', weight: 52, rainBonus: 10, exp: 38 },
+    { itemId: 'mutiara_pesisir', weight: 28, rainBonus: 18, exp: 42 },
+    { itemId: 'ikan_baung_daya', weight: 20, rainBonus: 8, exp: 34 },
   ],
 };
 
@@ -304,6 +320,13 @@ export const TROPHY_DISPLAY_LIST = [
     nameKey: 'items.relik_watu_bobot.name',
     descKey: 'items.relik_watu_bobot.desc',
     color: 0xf4c96b,
+  },
+  {
+    id: 'relik_samudra',
+    kind: 'relic',
+    nameKey: 'items.relik_samudra.name',
+    descKey: 'items.relik_samudra.desc',
+    color: 0x3aa8c4,
   },
 ];
 

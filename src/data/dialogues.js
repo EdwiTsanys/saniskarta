@@ -27,7 +27,7 @@ export function buildDialogueForNpc(npcId, { questSystem }) {
     if (mq2Ready) {
       choices.push({
         labelKey: 'dialogue.wira.choiceTurnInMq2',
-        action: { type: 'complete_quest', questId: 'mq_02_bayangan_gua' },
+        action: { type: 'complete_quest', questId: 'mq_02_bayangan_gua', autoAcceptNext: true },
         replyLines: ['dialogue.wira.mq2Complete1'],
       });
     }
@@ -129,6 +129,43 @@ export function buildDialogueForNpc(npcId, { questSystem }) {
     return {
       npcId,
       lines: ['dialogue.sari.greet1', 'dialogue.sari.greet2'],
+      choices,
+    };
+  }
+
+  if (npcId === 'juragan_bahari') {
+    const mq3Ready = questSystem.isReadyToTurnIn('mq_03_gema_pesisir');
+    const mq3Avail = questSystem.canAccept('mq_03_gema_pesisir');
+
+    const choices = [];
+    if (mq3Ready) {
+      choices.push({
+        labelKey: 'dialogue.bahari.choiceTurnInMq3',
+        action: { type: 'complete_quest', questId: 'mq_03_gema_pesisir', unlockDiscovery: 'disc_lore_watu_layar' },
+        replyLines: ['dialogue.bahari.mq3Done'],
+      });
+    } else if (mq3Avail) {
+      choices.push({
+        labelKey: 'dialogue.bahari.choiceAcceptMq3',
+        action: { type: 'accept_quest', questId: 'mq_03_gema_pesisir', unlockDiscovery: 'disc_lore_watu_layar' },
+        replyLines: ['dialogue.bahari.mq3Give'],
+      });
+    }
+
+    choices.push({
+      labelKey: 'dialogue.bahari.choiceAskWatuLayar',
+      action: { type: 'unlock_discoveries', ids: ['disc_lore_watu_layar'] },
+      replyLines: ['dialogue.bahari.lore1', 'dialogue.bahari.lore2'],
+    });
+    choices.push({
+      labelKey: 'dialogue.bahari.choiceTradeGulai',
+      action: { type: 'trade_serpihan', cost: 2, itemId: 'gulai_kakap', qty: 1 },
+    });
+    choices.push({ labelKey: 'dialogue.closeBtn', action: { type: 'close' } });
+
+    return {
+      npcId,
+      lines: ['dialogue.bahari.greet1', 'dialogue.bahari.greet2'],
       choices,
     };
   }

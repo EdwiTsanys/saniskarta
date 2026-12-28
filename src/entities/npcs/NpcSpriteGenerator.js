@@ -113,4 +113,21 @@ export function ensureNpcTextures(scene) {
     px(ctx, 16, 5, 2, 6, '#3d2315');
     px(ctx, 8, 3, 8, 1, '#f4c96b');
   });
+
+  // 5. Juragan Bahari — Nakhoda Pesisir Selatan (baju biru samudra, ikat kepala merah-emas)
+  makeTex(scene, 'px_npc_bahari', 24, 24, (ctx) => {
+    drawBaseHumanoid(ctx, {
+      skin: '#b07448',
+      hair: '#22262e',
+      robe: '#1f5a78',
+      robeShade: '#143c52',
+      trim: '#f4c96b',
+      sash: '#c94a38',
+      pants: '#2e2b33',
+    });
+    // Ikat kepala pelaut Nusantara & aksen mutiara
+    px(ctx, 6, 2, 12, 3, '#c94a38');
+    px(ctx, 11, 2, 2, 2, '#e8fffb');
+    px(ctx, 10, 10, 4, 1, '#22262e');
+  });
 }

@@ -295,6 +295,18 @@ export const EQUIPMENT_DATABASE = {
     forgeable: false,
     stats: { hp: 30, def: 6, daya: 18, atk: 5 },
   },
+  relik_samudra: {
+    id: 'relik_samudra',
+    category: ITEM_CATEGORIES.EQUIPMENT,
+    slot: 'relic',
+    rarity: RARITIES.EPIC,
+    nameKey: 'items.relik_samudra.name',
+    descKey: 'items.relik_samudra.desc',
+    iconColor: 0x3aa8c4,
+    sellPrice: 150,
+    forgeable: false,
+    stats: { atk: 10, daya: 20, crit: 0.06, speed: 8 },
+  },
 };
 
 export function getEquipmentDef(equipId) {

@@ -101,6 +101,20 @@ export const ITEM_DATABASE = {
       buff: { id: 'buff_baung_power', stat: 'atkMult', amount: 0.15, critBonus: 0.1, durationMs: 120000 },
     },
   },
+  gulai_kakap: {
+    id: 'gulai_kakap',
+    category: ITEM_CATEGORIES.CONSUMABLE,
+    rarity: RARITIES.EPIC,
+    nameKey: 'items.gulai_kakap.name',
+    descKey: 'items.gulai_kakap.desc',
+    iconColor: 0xf4c96b,
+    sellPrice: 55,
+    effect: {
+      healHp: 110,
+      restoreStamina: 60,
+      buff: { id: 'buff_gulai_kakap', stat: 'def', amount: 8, durationMs: 150000 },
+    },
+  },
 
   // --- MATERIALS (stack 99) ---
   kayu_jati: {
@@ -228,6 +242,33 @@ export const ITEM_DATABASE = {
     descKey: 'items.ingot_besi.desc',
     iconColor: 0xc2d1d6,
     sellPrice: 16,
+  },
+  karang_mutiara: {
+    id: 'karang_mutiara',
+    category: ITEM_CATEGORIES.MATERIAL,
+    rarity: RARITIES.UNCOMMON,
+    nameKey: 'items.karang_mutiara.name',
+    descKey: 'items.karang_mutiara.desc',
+    iconColor: 0xe87ca8,
+    sellPrice: 18,
+  },
+  mutiara_pesisir: {
+    id: 'mutiara_pesisir',
+    category: ITEM_CATEGORIES.MATERIAL,
+    rarity: RARITIES.RARE,
+    nameKey: 'items.mutiara_pesisir.name',
+    descKey: 'items.mutiara_pesisir.desc',
+    iconColor: 0xe8fffb,
+    sellPrice: 32,
+  },
+  ikan_kakap_karang: {
+    id: 'ikan_kakap_karang',
+    category: ITEM_CATEGORIES.MATERIAL,
+    rarity: RARITIES.RARE,
+    nameKey: 'items.ikan_kakap_karang.name',
+    descKey: 'items.ikan_kakap_karang.desc',
+    iconColor: 0xf27d3b,
+    sellPrice: 30,
   },
 
   // --- KEY ITEMS & LORE (terpisah, tanpa beban slot tas) ---

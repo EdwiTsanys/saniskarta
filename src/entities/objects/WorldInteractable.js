@@ -159,6 +159,8 @@ export class WorldInteractableManager {
       this._populateDesaAwalExtras(openedChests);
     } else if (regionId === 'hutan_purba') {
       this._populateHutanPurbaExtras(openedChests);
+    } else if (regionId === 'pesisir_selatan') {
+      this._populatePesisirSelatanExtras(openedChests);
     }
   }
 
@@ -340,6 +342,63 @@ export class WorldInteractableManager {
       { id: 'hutan_ore_2', x: 16 * 16, y: 6.5 * 16, texture: 'px_node_ore', itemId: 'bijih_besi', qty: 2 },
       { id: 'hutan_herb_1', x: 28 * 16, y: 24 * 16, texture: 'px_node_herb', itemId: 'daun_sambiloto', qty: 3 },
       { id: 'hutan_herb_2', x: 19 * 16, y: 19 * 16, texture: 'px_node_herb', itemId: 'kayu_jati', qty: 2 },
+    ]);
+  }
+
+  _populatePesisirSelatanExtras(openedChests) {
+    // Spot Memancing Laut di ujung Dermaga Kayu Pesisir Selatan
+    const fishSprite = this.scene.add
+      .image(16.8 * 16, 26.8 * 16, 'px_fishing_spot')
+      .setOrigin(0.5, 0.5)
+      .setDepth(50);
+    this.items.push({
+      id: 'fishing_spot_pesisir',
+      kind: 'fishing',
+      regionId: 'pesisir_selatan',
+      x: 16.8 * 16,
+      y: 26.2 * 16,
+      range: 36,
+      promptY: 24.6 * 16,
+      sprite: fishSprite,
+      getActionLabel: () => i18n.t('world.interactActions.fishingSea'),
+    });
+
+    this._addChests(openedChests, [
+      {
+        id: 'chest_pesisir_west_cove',
+        x: 8.5 * 16,
+        y: 17.5 * 16,
+        rewards: {
+          keping: 55,
+          serpihanDaya: 2,
+          items: [
+            { itemId: 'mutiara_pesisir', qty: 2 },
+            { itemId: 'penawar_noda', qty: 2 },
+          ],
+        },
+      },
+      {
+        id: 'chest_pesisir_watu_layar',
+        x: 41.5 * 16,
+        y: 13.5 * 16,
+        rewards: {
+          keping: 85,
+          serpihanDaya: 3,
+          items: [
+            { itemId: 'relik_samudra', qty: 1 },
+            { itemId: 'karang_mutiara', qty: 3 },
+          ],
+        },
+      },
+    ]);
+
+    this._addGatherNodes([
+      { id: 'pesisir_coral_1', x: 12 * 16, y: 19.5 * 16, texture: 'px_node_ore', itemId: 'karang_mutiara', qty: 2 },
+      { id: 'pesisir_coral_2', x: 30 * 16, y: 20 * 16, texture: 'px_node_ore', itemId: 'karang_mutiara', qty: 2 },
+      { id: 'pesisir_coral_3', x: 38 * 16, y: 18 * 16, texture: 'px_node_ore', itemId: 'bijih_besi', qty: 3 },
+      { id: 'pesisir_daya_1', x: 33 * 16, y: 8.5 * 16, texture: 'px_node_daya_flower', itemId: 'bunga_daya', qty: 2 },
+      { id: 'pesisir_daya_2', x: 10 * 16, y: 9.5 * 16, texture: 'px_node_daya_flower', itemId: 'bunga_daya', qty: 2 },
+      { id: 'pesisir_herb_1', x: 27 * 16, y: 8.5 * 16, texture: 'px_node_herb', itemId: 'kayu_jati', qty: 3 },
     ]);
   }
 
