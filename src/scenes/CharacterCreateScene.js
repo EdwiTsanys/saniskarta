@@ -440,7 +440,7 @@ export class CharacterCreateScene extends Phaser.Scene {
   }
 
   _handleStartJourney() {
-    if (gameState.isSettingsOpen) return;
+    if (this._isStarting || gameState.isSettingsOpen) return;
     const trimmed = this.state.name.trim();
     if (trimmed.length < 2) {
       eventBus.emit(EVENTS.UI_TOAST, {
@@ -450,6 +450,7 @@ export class CharacterCreateScene extends Phaser.Scene {
       return;
     }
 
+    this._isStarting = true;
     const appearance = this._getCurrentAppearance();
     gameState.createNewProfile({
       name: trimmed,
