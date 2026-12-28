@@ -27,6 +27,8 @@ export const en = {
     continueGame: 'Continue Adventure',
     newGame: 'Start New Adventure',
     settings: 'Settings',
+    fullscreenBtn: '⛶ Fullscreen',
+    exitFullscreenBtn: '⛶ Exit Fullscreen',
     saveInfoEmpty: 'No saved adventure data found yet.',
     saveInfoExists: 'Saved profile: {name} • Lv.{level} • {region}',
     phaseNoticeTitle: 'SANISKARA — Nusantara Adventure Edition',

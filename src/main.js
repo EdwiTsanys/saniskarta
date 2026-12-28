@@ -22,32 +22,54 @@ const config = createGameConfig([
 
 const game = new Phaser.Game(config);
 
-// Pastikan Phaser ScaleManager selalu memperbarui ukuran kanvas penuh saat HP dirotasi
-// atau address bar browser mobile naik/turun (visualViewport resize).
+// Pastikan Phaser ScaleManager mengisi penuh layar HP (termasuk layar 20:9 saat Landscape
+// tanpa bar hitam kiri/kanan) sambil menjaga koordinat sentuh tetap 100% akurat.
 function scheduleScaleRefresh() {
   if (!game?.scale) return;
   const doRefresh = () => {
     try {
       const container = document.getElementById('game-container');
-      if (container && window.visualViewport) {
-        const isCoarse =
-          window.matchMedia?.('(pointer: coarse)').matches || window.innerWidth <= 1024;
-        if (isCoarse) {
-          container.style.width = `${Math.round(window.visualViewport.width)}px`;
-          container.style.height = `${Math.round(window.visualViewport.height)}px`;
+      const vw = Math.round(window.visualViewport?.width || window.innerWidth);
+      const vh = Math.round(window.visualViewport?.height || window.innerHeight);
+      const isCoarse =
+        window.matchMedia?.('(pointer: coarse)').matches ||
+        'ontouchstart' in window ||
+        navigator.maxTouchPoints > 0;
+
+      if (container) {
+        if (isCoarse || vw <= 1024) {
+          container.style.width = `${vw}px`;
+          container.style.height = `${vh}px`;
         } else {
           container.style.width = '';
           container.style.height = '';
         }
       }
+
       game.scale.refresh();
+
+      // Pada HP Landscape, isi 100% penuh kiri-ke-kanan & sinkronkan displayScale agar sentuhan presisi
+      const canvas = game.canvas;
+      if (canvas && isCoarse && vw > vh) {
+        canvas.style.width = `${vw}px`;
+        canvas.style.height = `${vh}px`;
+        canvas.style.marginLeft = '0px';
+        canvas.style.marginTop = '0px';
+        game.scale.updateBounds();
+        if (game.scale.canvasBounds.width > 0 && game.scale.canvasBounds.height > 0) {
+          game.scale.displayScale.set(
+            game.scale.baseSize.width / game.scale.canvasBounds.width,
+            game.scale.baseSize.height / game.scale.canvasBounds.height,
+          );
+        }
+      }
     } catch {
-      // Abaikan jika scene belum siap
+      // Abaikan jika kanvas belum siap
     }
   };
   doRefresh();
-  setTimeout(doRefresh, 150);
-  setTimeout(doRefresh, 400);
+  setTimeout(doRefresh, 120);
+  setTimeout(doRefresh, 350);
 }
 
 if (typeof window !== 'undefined') {
@@ -57,6 +79,7 @@ if (typeof window !== 'undefined') {
   if (window.visualViewport) {
     window.visualViewport.addEventListener('resize', scheduleScaleRefresh);
   }
+  game.events.once('ready', scheduleScaleRefresh);
   scheduleScaleRefresh();
 
   const hintClose = document.getElementById('rotate-hint-close');

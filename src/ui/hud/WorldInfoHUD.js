@@ -217,8 +217,9 @@ export class WorldInfoHUD {
   }
 
   _buildTopRightIconBar() {
-    // Ringkas & besar untuk jari HP: Tas [I], Tempa [K], Toggle Analog [HP], & Fullscreen [⛶]
-    const startX = VIEWPORT.WIDTH - 178;
+    // Bersih & lega untuk jari HP: hanya 3 ikon inti (Tas [I], Tempa [K], Toggle Analog [HP])
+    // (Tombol Fullscreen dipindahkan ke Menu Awal / TitleScene)
+    const startX = VIEWPORT.WIDTH - 130;
     const y = 30;
     const step = 48;
 
@@ -287,27 +288,6 @@ export class WorldInfoHUD {
       },
     });
 
-    // 4. Tombol Fullscreen + Kunci Landscape di HP [⛶]
-    this.btnFullscreen = this._createIconButton({
-      x: startX + step * 3,
-      y,
-      size: 40,
-      badge: '⛶',
-      drawIcon: (g, cx, cy) => {
-        g.fillStyle(0xf3ead3, 1);
-        // 4 sudut layar penuh
-        g.fillRect(cx - 8, cy - 8, 6, 2);
-        g.fillRect(cx - 8, cy - 8, 2, 6);
-        g.fillRect(cx + 2, cy - 8, 6, 2);
-        g.fillRect(cx + 6, cy - 8, 2, 6);
-        g.fillRect(cx - 8, cy + 6, 6, 2);
-        g.fillRect(cx - 8, cy + 2, 2, 6);
-        g.fillRect(cx + 2, cy + 6, 6, 2);
-        g.fillRect(cx + 6, cy + 2, 2, 6);
-      },
-      onClick: () => this._toggleFullscreen(),
-    });
-
     // Bar Waktu, Cuaca, & Mata Uang di bawah deretan ikon kanan atas
     this.infoBg = this.scene.add.graphics();
     this.envText = this.scene.add
@@ -327,29 +307,6 @@ export class WorldInfoHUD {
       .setOrigin(1, 0);
 
     this.root.add([this.infoBg, this.envText, this.walletText]);
-  }
-
-  async _toggleFullscreen() {
-    if (typeof document === 'undefined') return;
-    try {
-      if (!document.fullscreenElement) {
-        const el = document.documentElement;
-        if (el.requestFullscreen) {
-          await el.requestFullscreen();
-        } else if (el.webkitRequestFullscreen) {
-          el.webkitRequestFullscreen();
-        }
-        // Coba kunci layar ke Landscape saat masuk fullscreen di HP
-        if (window.screen?.orientation?.lock) {
-          window.screen.orientation.lock('landscape').catch(() => {});
-        }
-      } else if (document.exitFullscreen) {
-        await document.exitFullscreen();
-      }
-      setTimeout(() => this.scene?.scale?.refresh(), 180);
-    } catch {
-      // Abaikan jika browser iOS tidak mendukung Fullscreen API
-    }
   }
 
   _drawMiniMapTerrain() {

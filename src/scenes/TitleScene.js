@@ -106,6 +106,18 @@ export class TitleScene extends Phaser.Scene {
       onClick: () => eventBus.emit(EVENTS.UI_OPEN_SETTINGS, {}),
     });
 
+    // Tombol Layar Penuh (Fullscreen + kunci Landscape HP) khusus di Menu Awal
+    this.btnFullscreen = new PixelButton(this, {
+      x: VIEWPORT.WIDTH - 102,
+      y: 34,
+      width: 168,
+      height: 34,
+      label: '',
+      fontSize: '12px',
+      variant: 'secondary',
+      onClick: () => this._toggleFullscreen(),
+    });
+
     this.phaseBox = this.add.graphics();
     this.phaseBox.fillStyle(PALETTE.WOOD_DARK, 0.88);
     this.phaseBox.fillRect(18, VIEWPORT.HEIGHT - 84, 430, 66);
@@ -147,6 +159,11 @@ export class TitleScene extends Phaser.Scene {
       eventBus.on(EVENTS.SAVE_UPDATED, () => this._refreshTexts()),
       eventBus.on(EVENTS.SAVE_RESET, () => this._refreshTexts()),
     ];
+
+    this._onFsChange = () => this._refreshTexts();
+    if (typeof document !== 'undefined') {
+      document.addEventListener('fullscreenchange', this._onFsChange);
+    }
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this._cleanup());
     this._refreshTexts();
@@ -244,6 +261,10 @@ export class TitleScene extends Phaser.Scene {
     this.btnContinue.setLabel(i18n.t('title.continueGame')).setDisabled(!save);
     this.btnNewGame.setLabel(i18n.t('title.newGame'));
     this.btnSettings.setLabel(i18n.t('title.settings'));
+    const isFs = typeof document !== 'undefined' && Boolean(document.fullscreenElement);
+    this.btnFullscreen.setLabel(
+      i18n.t(isFs ? 'title.exitFullscreenBtn' : 'title.fullscreenBtn'),
+    );
 
     this.phaseTitleText.setText(i18n.t('title.phaseNoticeTitle'));
     this.phaseBodyText.setText(i18n.t('title.phaseNoticeBody'));
@@ -271,7 +292,32 @@ export class TitleScene extends Phaser.Scene {
     });
   }
 
+  async _toggleFullscreen() {
+    if (typeof document === 'undefined') return;
+    try {
+      if (!document.fullscreenElement) {
+        const el = document.documentElement;
+        if (el.requestFullscreen) {
+          await el.requestFullscreen();
+        } else if (el.webkitRequestFullscreen) {
+          el.webkitRequestFullscreen();
+        }
+        if (window.screen?.orientation?.lock) {
+          window.screen.orientation.lock('landscape').catch(() => {});
+        }
+      } else if (document.exitFullscreen) {
+        await document.exitFullscreen();
+      }
+      this._refreshTexts();
+    } catch {
+      // Abaikan jika browser tidak mendukung Fullscreen API
+    }
+  }
+
   _cleanup() {
+    if (typeof document !== 'undefined' && this._onFsChange) {
+      document.removeEventListener('fullscreenchange', this._onFsChange);
+    }
     for (const unsub of this._unsubs) {
       unsub();
     }

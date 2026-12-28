@@ -27,6 +27,8 @@ export const id = {
     continueGame: 'Lanjutkan Petualangan',
     newGame: 'Mulai Petualangan Baru',
     settings: 'Pengaturan',
+    fullscreenBtn: '⛶ Layar Penuh',
+    exitFullscreenBtn: '⛶ Keluar Penuh',
     saveInfoEmpty: 'Belum ada data petualangan tersimpan.',
     saveInfoExists: 'Data tersimpan: {name} • Lv.{level} • {region}',
     phaseNoticeTitle: 'SANISKARA — Edisi Petualangan Nusantara',
