@@ -344,6 +344,9 @@ export class SettingsUI {
     const current = gameState.settings[key] ?? 0.7;
     const next = Math.min(1, Math.max(0, Math.round((current + delta) * 10) / 10));
     gameState.updateAudio({ [key]: next });
+    if (key === 'sfxVolume' && next > 0) {
+      eventBus.emit(EVENTS.SFX_PLAY, { type: 'chime' });
+    }
   }
 
   _handleExport() {
