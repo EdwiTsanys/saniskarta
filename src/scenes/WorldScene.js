@@ -94,7 +94,7 @@ export class WorldScene extends Phaser.Scene {
       this.depthSortManager,
     );
     const mapObjects = this.tilemapManager.getObjectsByTypes(['structure', 'landmark', 'prop']);
-    this.environmentObjects.populate(mapObjects);
+    this.environmentObjects.populate(mapObjects, this.tilemapManager.layers.water);
 
     const prasastiObj = mapObjects.find((o) => o.name === this.regionDef.prasastiId);
     this.prasastiPoint = prasastiObj
@@ -157,6 +157,10 @@ export class WorldScene extends Phaser.Scene {
     );
     this.interactableManager.populateForRegion(this.regionDef.id, this.prasastiPoint);
     this.interactableManager.registerNpcs(this.npcManager);
+
+    // Pasang referensi npcManager & interactableManager ke runtime agar Mini-Map menampilkan titik live
+    gameState.runtime.npcManager = this.npcManager;
+    gameState.runtime.interactableManager = this.interactableManager;
 
     // 7. Musuh Wilayah
     for (const sp of getEnemySpawnsForRegion(this.regionDef.id)) {

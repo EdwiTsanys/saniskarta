@@ -84,7 +84,27 @@ export class PlayerController {
     this.dodgeCooldownMs = DODGE_COOLDOWN_MS;
     this.perfectDodgeConsumed = false;
     this.player.visual.setDodgeVisual(true);
+    this._spawnFootDust(0x9ef5e6, 3.2);
     return true;
+  }
+
+  _spawnFootDust(color = 0xd8cdb2, radius = 2.2) {
+    const scene = this.player?.scene;
+    if (!scene?.add || !scene?.tweens) return;
+    const fx = Math.round(this.player.x + (Math.random() * 4 - 2));
+    const fy = Math.round(this.player.y + 3);
+    const puff = scene.add.circle(fx, fy, radius, color, 0.45).setDepth(12);
+    scene.tweens.add({
+      targets: puff,
+      scale: 2.0,
+      alpha: 0,
+      y: fy - 3,
+      duration: 260,
+      ease: 'Quad.easeOut',
+      onComplete: () => {
+        if (puff && puff.scene) puff.destroy();
+      },
+    });
   }
 
   applyKnockback(vx, vy, durationMs = 150) {
@@ -152,6 +172,13 @@ export class PlayerController {
 
     if (isMoving) {
       this._updateFacingFromVector(vec);
+      this._dustAccumMs = (this._dustAccumMs || 0) + deltaMs;
+      if (this._dustAccumMs >= 240) {
+        this._dustAccumMs = 0;
+        this._spawnFootDust();
+      }
+    } else {
+      this._dustAccumMs = 160;
     }
 
     this.player.syncVisual(this.facing, isMoving);

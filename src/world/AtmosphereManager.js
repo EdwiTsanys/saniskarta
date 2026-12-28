@@ -35,6 +35,17 @@ export class AtmosphereManager {
       });
     }
 
+    // Riak percikan tetesan hujan di tanah
+    this._splashes = [];
+    for (let i = 0; i < 20; i += 1) {
+      this._splashes.push({
+        x: Math.random() * VIEWPORT.WIDTH,
+        y: 60 + Math.random() * (VIEWPORT.HEIGHT - 120),
+        age: Math.random(),
+        speed: 1.8 + Math.random() * 1.2,
+      });
+    }
+
     this._mistBands = [];
     if (atmosphereTheme === 'emerald_mystic') {
       for (let i = 0; i < 5; i += 1) {
@@ -99,6 +110,22 @@ export class AtmosphereManager {
           drop.x - drop.len * 0.28,
           drop.y + drop.len,
         );
+      }
+
+      // Percikan rintik hujan memantul di tanah
+      const splashCount = isHeavy ? this._splashes.length : 10;
+      for (let i = 0; i < splashCount; i += 1) {
+        const sp = this._splashes[i];
+        sp.age += dt * sp.speed;
+        if (sp.age >= 1) {
+          sp.age = 0;
+          sp.x = Math.random() * VIEWPORT.WIDTH;
+          sp.y = 60 + Math.random() * (VIEWPORT.HEIGHT - 120);
+        }
+        const r = 1.5 + sp.age * 5.5;
+        const a = (1 - sp.age) * (isHeavy ? 0.45 : 0.3);
+        this.weatherGraphics.lineStyle(1, 0xd8f3ff, a);
+        this.weatherGraphics.strokeEllipse(sp.x, sp.y, r * 2, r * 0.85);
       }
     }
   }

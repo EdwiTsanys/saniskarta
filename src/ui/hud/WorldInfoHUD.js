@@ -135,6 +135,7 @@ export class WorldInfoHUD {
     // 2. Preview Mini-Map Live [M] di sebelah kanan Gerigi (x: 54..136, y: 10..92)
     this.miniMapRect = { x: 54, y: 10, w: 82, h: 72 };
     this.miniMapG = this.scene.add.graphics();
+    this.miniMapMarkersG = this.scene.add.graphics();
     this.miniMapPlayerDot = this.scene.add.circle(95, 46, 3, PALETTE.TROPICAL_SUN);
     this.miniMapPlayerDot.setStrokeStyle(1, 0x091110);
 
@@ -172,7 +173,15 @@ export class WorldInfoHUD {
       eventBus.emit(EVENTS.UI_OPEN_MODAL, { modal: 'worldMap' });
     });
 
-    this.root.add([this.miniMapG, this.miniMapPlayerDot, mmBadgeBg, mmBadgeTxt, this.miniMapRegionText, mmHit]);
+    this.root.add([
+      this.miniMapG,
+      this.miniMapMarkersG,
+      this.miniMapPlayerDot,
+      mmBadgeBg,
+      mmBadgeTxt,
+      this.miniMapRegionText,
+      mmHit,
+    ]);
 
     // 3. Preview Jurnal & Quest Tracker Aktif [L] di bawah Mini-Map (x: 12..216, y: 108..164)
     this.trackerBg = this.scene.add.graphics();
@@ -217,8 +226,7 @@ export class WorldInfoHUD {
   }
 
   _buildTopRightIconBar() {
-    // 3 ikon inti (Tas [I], Tempa [K], Toggle Analog [HP]) digeser sedikit ke kiri
-    // memberi ruang lega untuk tombol Fullscreen global [#btn-fullscreen] di pojok paling kanan atas
+    // Ringkas & besar untuk jari HP: Tas [I], Tempa [K], Toggle Analog [HP], & Fullscreen [⛶]
     const startX = VIEWPORT.WIDTH - 178;
     const y = 30;
     const step = 48;
@@ -288,6 +296,27 @@ export class WorldInfoHUD {
       },
     });
 
+    // 4. Tombol Fullscreen + Kunci Landscape di HP [⛶]
+    this.btnFullscreen = this._createIconButton({
+      x: startX + step * 3,
+      y,
+      size: 40,
+      badge: '⛶',
+      drawIcon: (g, cx, cy) => {
+        g.fillStyle(0xf3ead3, 1);
+        // 4 sudut layar penuh
+        g.fillRect(cx - 8, cy - 8, 6, 2);
+        g.fillRect(cx - 8, cy - 8, 2, 6);
+        g.fillRect(cx + 2, cy - 8, 6, 2);
+        g.fillRect(cx + 6, cy - 8, 2, 6);
+        g.fillRect(cx - 8, cy + 6, 6, 2);
+        g.fillRect(cx - 8, cy + 2, 2, 6);
+        g.fillRect(cx + 2, cy + 6, 6, 2);
+        g.fillRect(cx + 6, cy + 2, 2, 6);
+      },
+      onClick: () => this._toggleFullscreen(),
+    });
+
     // Bar Waktu, Cuaca, & Mata Uang di bawah deretan ikon kanan atas
     this.infoBg = this.scene.add.graphics();
     this.envText = this.scene.add
@@ -307,6 +336,29 @@ export class WorldInfoHUD {
       .setOrigin(1, 0);
 
     this.root.add([this.infoBg, this.envText, this.walletText]);
+  }
+
+  async _toggleFullscreen() {
+    if (typeof document === 'undefined') return;
+    try {
+      if (!document.fullscreenElement) {
+        const el = document.documentElement;
+        if (el.requestFullscreen) {
+          await el.requestFullscreen();
+        } else if (el.webkitRequestFullscreen) {
+          el.webkitRequestFullscreen();
+        }
+        // Coba kunci layar ke Landscape saat masuk fullscreen di HP
+        if (window.screen?.orientation?.lock) {
+          window.screen.orientation.lock('landscape').catch(() => { });
+        }
+      } else if (document.exitFullscreen) {
+        await document.exitFullscreen();
+      }
+      setTimeout(() => this.scene?.scale?.refresh(), 180);
+    } catch {
+      // Abaikan jika browser iOS tidak mendukung Fullscreen API
+    }
   }
 
   _drawMiniMapTerrain() {
@@ -467,6 +519,44 @@ export class WorldInfoHUD {
     const ry = Math.max(0.05, Math.min(0.95, player.y / worldH));
     const { x, y, w, h } = this.miniMapRect;
     this.miniMapPlayerDot.setPosition(Math.round(x + rx * w), Math.round(y + ry * h));
+
+    // Render titik live NPC (hijau), Peti belum dibuka (emas), Spot Memancing (biru muda), & Pintu Rumah (oranye)
+    const mg = this.miniMapMarkersG;
+    if (mg) {
+      mg.clear();
+      const toMap = (wx, wy) => ({
+        mx: Math.round(x + Math.max(0.06, Math.min(0.94, wx / worldW)) * w),
+        my: Math.round(y + Math.max(0.06, Math.min(0.94, wy / worldH)) * h),
+      });
+
+      const im = gameState.runtime.interactableManager;
+      if (im?.items) {
+        for (const item of im.items) {
+          if (item.kind === 'chest' && !item.opened) {
+            const p = toMap(item.x, item.y);
+            mg.fillStyle(0xf4c96b, 0.95);
+            mg.fillRect(p.mx - 1, p.my - 1, 3, 3);
+          } else if (item.kind === 'fishing') {
+            const p = toMap(item.x, item.y);
+            mg.fillStyle(0x73d7f5, 0.95);
+            mg.fillCircle(p.mx, p.my, 2);
+          } else if (item.kind === 'home_door') {
+            const p = toMap(item.x, item.y);
+            mg.fillStyle(0xf27d3b, 0.95);
+            mg.fillRect(p.mx - 1, p.my - 1, 3, 3);
+          }
+        }
+      }
+
+      const nm = gameState.runtime.npcManager;
+      if (nm?.entities) {
+        for (const ent of nm.entities) {
+          const p = toMap(ent.x, ent.y);
+          mg.fillStyle(0x67d156, 1);
+          mg.fillCircle(p.mx, p.my, 2);
+        }
+      }
+    }
   }
 
   refresh() {

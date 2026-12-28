@@ -24,6 +24,8 @@ class GameState {
       questSystem: null,
       discoverySystem: null,
       homeLifeSystem: null,
+      npcManager: null,
+      interactableManager: null,
     };
   }
 
@@ -59,6 +61,8 @@ class GameState {
       questSystem: systems?.questSystem || null,
       discoverySystem: systems?.discoverySystem || null,
       homeLifeSystem: systems?.homeLifeSystem || null,
+      npcManager: systems?.npcManager || null,
+      interactableManager: systems?.interactableManager || null,
     };
   }
 

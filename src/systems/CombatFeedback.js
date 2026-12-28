@@ -36,8 +36,34 @@ export class CombatFeedback {
     });
   }
 
+  shake(intensity = 0.004, durationMs = 110) {
+    const cam = this.scene?.cameras?.main;
+    if (cam) {
+      cam.shake(durationMs, intensity, false);
+    }
+  }
+
+  showDustPuff(x, y, color = 0xd8cdb2, radius = 2.5) {
+    if (!this.scene?.add) return;
+    const puff = this.scene.add
+      .circle(Math.round(x), Math.round(y), radius, color, 0.52)
+      .setDepth(12);
+    this.scene.tweens.add({
+      targets: puff,
+      scale: 2.1,
+      alpha: 0,
+      y: Math.round(y - 3),
+      duration: 280,
+      ease: 'Quad.easeOut',
+      onComplete: () => {
+        if (puff && puff.scene) puff.destroy();
+      },
+    });
+  }
+
   showSlashEffect(x, y, width, height, color = 0xf4c96b, isCharged = false) {
     if (!this.scene?.add) return;
+    if (isCharged) this.shake(0.0045, 110);
     const rect = this.scene.add
       .ellipse(Math.round(x), Math.round(y), width, height, color, isCharged ? 0.55 : 0.38)
       .setStrokeStyle(1, 0xffffff, 0.85)
@@ -58,6 +84,7 @@ export class CombatFeedback {
 
   showRingBurst(x, y, radius, color = 0x4de1c1, duration = 280) {
     if (!this.scene?.add) return;
+    if (radius >= 38) this.shake(0.0055, 130);
     const ring = this.scene.add
       .circle(Math.round(x), Math.round(y), Math.max(6, radius * 0.35), color, 0.25)
       .setStrokeStyle(2, color, 0.95)
