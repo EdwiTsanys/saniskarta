@@ -29,9 +29,9 @@ export const en = {
     settings: 'Settings',
     saveInfoEmpty: 'No saved adventure data found yet.',
     saveInfoExists: 'Saved profile: {name} • Lv.{level} • {region}',
-    phaseNoticeTitle: 'Phase 7 Active — Ancient Tirta Cavern & Boss',
+    phaseNoticeTitle: 'SANISKARA — Nusantara Adventure Edition',
     phaseNoticeBody:
-      'Enter Ancient Tirta Cavern in NW Ancient Forest, solve switch & bow-crystal puzzles, unlock shortcuts, and defeat the multi-phase Boss!',
+      'Explore Starter Village, Ancient Forest, & Tirta Cavern; forge gear, brew Jamu, fish rivers, and decorate your home on Desktop or Mobile!',
     newSaveCreated: 'Starter adventure profile created and saved locally.',
     continueReady: 'Entering {region} as {name}...',
     footerHint: 'Click a menu item or press ESC to open Settings',
@@ -88,7 +88,7 @@ export const en = {
     prasastiActivated: 'Attuned to {region} Stele! Fast Travel & paths unlocked.',
     regionUnlockedToast: 'New region unlocked: {region}!',
     regionLockedToast: 'Path to {region} is still sealed. {hint}',
-    dungeonLockedToast: 'The Ancient Forest Cavern gate is still sealed. Dungeon unlocks in Phase 7.',
+    dungeonLockedToast: 'The Ancient Forest Cavern gate is still tightly sealed by Noda energy.',
     fastTravelToast: 'Fast traveling to {region} Stele...',
     interactPrompt: 'E - {action}',
     interactActions: {
@@ -369,7 +369,7 @@ export const en = {
     fastTravelLocked: 'Attune this region Stele to enable Fast Travel',
     fastTravelHere: 'You are currently in this region',
     unlockHintHutan: 'Attune the Starter Village Stele (E) or reach Lv.2.',
-    upcomingHint: 'This region will open in an upcoming expansion phase.',
+    upcomingHint: 'This region will open in a future update.',
   },
   weather: {
     clear: 'Clear',

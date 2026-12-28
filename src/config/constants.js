@@ -1,5 +1,5 @@
 export const GAME_TITLE = 'SANISKARA';
-export const GAME_VERSION = '0.8.0';
+export const GAME_VERSION = '1.0.0';
 export const SAVE_SCHEMA_VERSION = 1;
 
 export const VIEWPORT = {

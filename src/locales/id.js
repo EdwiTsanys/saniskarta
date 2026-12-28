@@ -29,9 +29,9 @@ export const id = {
     settings: 'Pengaturan',
     saveInfoEmpty: 'Belum ada data petualangan tersimpan.',
     saveInfoExists: 'Data tersimpan: {name} • Lv.{level} • {region}',
-    phaseNoticeTitle: 'Fase 7 Aktif — Dungeon Gua Tirta Purba & Boss',
+    phaseNoticeTitle: 'SANISKARA — Edisi Petualangan Nusantara',
     phaseNoticeBody:
-      'Masuki Gua Tirta Purba di barat laut Hutan Purba, pecahkan puzzle saklar & kristal panah, buka shortcut, dan taklukkan Boss multi-fase!',
+      'Jelajahi Desa Awal, Hutan Purba, & Gua Tirta Purba; tempa senjata, racik jamu, memancing, dan hias rumahmu di Desktop maupun HP!',
     newSaveCreated: 'Profil petualangan awal berhasil dibuat dan disimpan.',
     continueReady: 'Memasuki {region} sebagai {name}...',
     footerHint: 'Klik menu atau tekan ESC untuk membuka Pengaturan',
@@ -88,7 +88,7 @@ export const id = {
     prasastiActivated: 'Prasasti {region} selaras! Fast Travel & jalur baru terbuka.',
     regionUnlockedToast: 'Wilayah baru terbuka: {region}!',
     regionLockedToast: 'Jalur menuju {region} masih tersegel. {hint}',
-    dungeonLockedToast: 'Gerbang Gua Hutan Purba masih tersegel. Tantangan Dungeon hadir pada Fase 7.',
+    dungeonLockedToast: 'Gerbang Gua Hutan Purba masih tersegel rapat oleh aura Noda.',
     fastTravelToast: 'Berpindah cepat ke Batu Prasasti {region}...',
     interactPrompt: 'E - {action}',
     interactActions: {
