@@ -567,4 +567,194 @@ function ensureEnvironmentTextures(scene) {
     px(ctx, 10, 16, 8, 12, '#2d6b3b');
     px(ctx, 54, 20, 8, 14, '#2d6b3b');
   });
+
+  // Spot Memancing (riak air berkilau + patok bambu, 22x18)
+  makeTex(scene, 'px_fishing_spot', 22, 18, (ctx) => {
+    px(ctx, 2, 10, 18, 6, 'rgba(77, 225, 193, 0.32)');
+    px(ctx, 5, 11, 12, 2, '#9ef5e6');
+    px(ctx, 8, 14, 6, 1, '#e3fff8');
+    // Patok bambu & pelampung
+    px(ctx, 3, 2, 2, 12, '#8c6239');
+    px(ctx, 5, 3, 7, 1, '#c9a152');
+    px(ctx, 11, 4, 1, 7, '#f3ead3');
+    px(ctx, 10, 9, 3, 3, '#d94e4e');
+  });
+}
+
+/**
+ * Menghasilkan tileset Rumah Pribadi (256x16 px) & seluruh sprite stasiun/furnitur/kebun (Fase 8).
+ */
+export function ensureHomeTileset(scene) {
+  if (!scene.textures.exists('tileset_rumah_pemain')) {
+    const tex = scene.textures.createCanvas('tileset_rumah_pemain', 256, 16);
+    const ctx = tex.getContext();
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, 256, 16);
+
+    // 1 (0): wood_floor_a
+    px(ctx, 0, 0, 16, 16, '#6e472b');
+    px(ctx, 0, 4, 16, 1, '#54341e');
+    px(ctx, 0, 11, 16, 1, '#54341e');
+    px(ctx, 7, 0, 1, 4, '#54341e');
+    px(ctx, 3, 5, 1, 6, '#54341e');
+
+    // 2 (16): wood_floor_b
+    px(ctx, 16, 0, 16, 16, '#784e30');
+    px(ctx, 16, 4, 16, 1, '#5a3820');
+    px(ctx, 16, 11, 16, 1, '#5a3820');
+    px(ctx, 27, 5, 1, 6, '#5a3820');
+
+    // 3 (32): pandan_rug
+    px(ctx, 32, 0, 16, 16, '#c7a45b');
+    px(ctx, 33, 1, 14, 14, '#d9b973');
+    px(ctx, 35, 3, 10, 10, '#8c4b32');
+    px(ctx, 37, 5, 6, 6, '#e6c985');
+
+    // 4 (48): grass_yard_a
+    px(ctx, 48, 0, 16, 16, '#4c8c4a');
+    px(ctx, 51, 4, 2, 2, '#5da657');
+    px(ctx, 59, 11, 2, 2, '#3d733c');
+
+    // 5 (64): grass_yard_b
+    px(ctx, 64, 0, 16, 16, '#52964f');
+    px(ctx, 68, 5, 2, 2, '#f4c96b');
+    px(ctx, 75, 10, 2, 2, '#62b05b');
+
+    // 6 (80): dirt_path
+    px(ctx, 80, 0, 16, 16, '#9e7850');
+    px(ctx, 83, 3, 3, 2, '#b58d62');
+    px(ctx, 90, 11, 3, 2, '#85623f');
+
+    // 7 (96): garden_soil
+    px(ctx, 96, 0, 16, 16, '#52341e');
+    px(ctx, 97, 2, 14, 2, '#6b4528');
+    px(ctx, 97, 7, 14, 2, '#6b4528');
+    px(ctx, 97, 12, 14, 2, '#6b4528');
+
+    // 8 (112): wood_wall_top
+    px(ctx, 112, 0, 16, 16, '#382114');
+    px(ctx, 112, 12, 16, 4, '#4d2e1b');
+    px(ctx, 116, 4, 8, 4, '#c9a152');
+
+    // 9 (128): wood_wall_front
+    px(ctx, 128, 0, 16, 16, '#4a2d1b');
+    px(ctx, 128, 0, 16, 2, '#663f26');
+    px(ctx, 130, 5, 12, 6, '#382114');
+    px(ctx, 132, 7, 8, 2, '#c9a152');
+
+    // 10 (144): stone_porch
+    px(ctx, 144, 0, 16, 16, '#878c8a');
+    px(ctx, 145, 1, 6, 6, '#9ca3a0');
+    px(ctx, 153, 9, 6, 6, '#9ca3a0');
+
+    // 11 (160): bamboo_fence
+    px(ctx, 160, 0, 16, 16, '#4c8c4a');
+    px(ctx, 162, 2, 3, 13, '#8c723b');
+    px(ctx, 171, 2, 3, 13, '#8c723b');
+    px(ctx, 160, 5, 16, 2, '#b0934f');
+    px(ctx, 160, 10, 16, 2, '#b0934f');
+
+    // 12 (176): flower_decor
+    px(ctx, 176, 0, 16, 16, '#4c8c4a');
+    px(ctx, 180, 6, 3, 3, '#f4c96b');
+    px(ctx, 185, 9, 3, 3, '#4de1c1');
+    px(ctx, 182, 11, 2, 2, '#d94e4e');
+
+    // 13 (192): dark_void
+    px(ctx, 192, 0, 16, 16, '#101d1c');
+
+    tex.refresh();
+  }
+
+  // Sprite Stasiun Rumah
+  makeTex(scene, 'px_home_bed', 28, 22, (ctx) => {
+    px(ctx, 2, 4, 24, 16, '#4a2c18');
+    px(ctx, 4, 6, 20, 12, '#e6dcc5');
+    px(ctx, 4, 6, 6, 10, '#f3ead3');
+    px(ctx, 10, 6, 14, 12, '#3b7a57');
+    px(ctx, 12, 8, 10, 8, '#c9a152');
+  });
+  makeTex(scene, 'px_home_cooking', 24, 22, (ctx) => {
+    px(ctx, 3, 6, 18, 14, '#4e5959');
+    px(ctx, 6, 12, 12, 6, '#f27d3b');
+    px(ctx, 8, 13, 8, 4, '#f4c96b');
+    px(ctx, 6, 4, 12, 8, '#262b2e');
+    px(ctx, 8, 5, 8, 4, '#4de1c1');
+  });
+  makeTex(scene, 'px_home_chest', 22, 18, (ctx) => {
+    px(ctx, 2, 4, 18, 12, '#59361c');
+    px(ctx, 4, 6, 14, 8, '#8a572c');
+    px(ctx, 2, 9, 18, 2, '#c9a152');
+    px(ctx, 9, 8, 4, 4, '#f4c96b');
+  });
+  makeTex(scene, 'px_home_showcase', 36, 20, (ctx) => {
+    px(ctx, 2, 5, 32, 13, '#3b2416');
+    px(ctx, 4, 7, 28, 9, '#5e3c24');
+    px(ctx, 4, 7, 28, 2, '#c9a152');
+    px(ctx, 8, 4, 4, 4, '#4de1c1');
+    px(ctx, 16, 3, 4, 5, '#f4c96b');
+    px(ctx, 24, 4, 4, 4, '#b67cff');
+  });
+  makeTex(scene, 'px_home_processing', 28, 20, (ctx) => {
+    px(ctx, 2, 6, 24, 12, '#4a301d');
+    px(ctx, 4, 4, 20, 8, '#785032');
+    px(ctx, 6, 5, 6, 5, '#96a8ad');
+    px(ctx, 15, 5, 7, 5, '#b87a4b');
+  });
+  makeTex(scene, 'px_home_decor_board', 18, 22, (ctx) => {
+    px(ctx, 3, 3, 12, 14, '#5e3b22');
+    px(ctx, 5, 5, 8, 10, '#f3ead3');
+    px(ctx, 6, 7, 6, 2, '#c9a152');
+    px(ctx, 6, 11, 5, 2, '#3b7a57');
+    px(ctx, 8, 17, 2, 4, '#4a2c18');
+  });
+
+  // Tahap Tanaman Kebun Herbal
+  makeTex(scene, 'px_garden_sprout', 14, 14, (ctx) => {
+    px(ctx, 6, 8, 2, 4, '#3b7a57');
+    px(ctx, 4, 6, 3, 2, '#67d156');
+    px(ctx, 7, 6, 3, 2, '#67d156');
+  });
+  makeTex(scene, 'px_garden_ready', 16, 16, (ctx) => {
+    px(ctx, 6, 9, 4, 5, '#2f6e3f');
+    px(ctx, 3, 6, 10, 5, '#4ca657');
+    px(ctx, 5, 3, 6, 5, '#f4c96b');
+    px(ctx, 7, 4, 2, 2, '#fff6cc');
+  });
+
+  // 6 Sprite Furnitur Grid Nusantara
+  makeTex(scene, 'px_furn_meja_jati', 16, 16, (ctx) => {
+    px(ctx, 2, 4, 12, 8, '#7a4b28');
+    px(ctx, 3, 5, 10, 6, '#9c6238');
+    px(ctx, 3, 12, 2, 3, '#4a2c18');
+    px(ctx, 11, 12, 2, 3, '#4a2c18');
+  });
+  makeTex(scene, 'px_furn_kursi_rotan', 16, 16, (ctx) => {
+    px(ctx, 4, 3, 8, 5, '#b88c4b');
+    px(ctx, 4, 8, 8, 4, '#d4a962');
+    px(ctx, 4, 12, 2, 3, '#6e4c23');
+    px(ctx, 10, 12, 2, 3, '#6e4c23');
+  });
+  makeTex(scene, 'px_furn_lentera_minyak', 16, 16, (ctx) => {
+    px(ctx, 6, 11, 4, 3, '#4d3a28');
+    px(ctx, 5, 5, 6, 6, '#f4c96b');
+    px(ctx, 7, 7, 2, 2, '#fff8d6');
+    px(ctx, 6, 3, 4, 2, '#6e4b2a');
+  });
+  makeTex(scene, 'px_furn_tikar_pandan', 16, 16, (ctx) => {
+    px(ctx, 1, 2, 14, 12, '#c9a152');
+    px(ctx, 3, 4, 10, 8, '#8c4b32');
+    px(ctx, 5, 6, 6, 4, '#e6c985');
+  });
+  makeTex(scene, 'px_furn_pot_daya', 16, 16, (ctx) => {
+    px(ctx, 4, 9, 8, 6, '#8c4e32');
+    px(ctx, 5, 5, 6, 5, '#3b7a57');
+    px(ctx, 6, 2, 4, 4, '#4de1c1');
+  });
+  makeTex(scene, 'px_furn_rak_kitab', 16, 16, (ctx) => {
+    px(ctx, 2, 2, 12, 13, '#4d2e1b');
+    px(ctx, 4, 4, 8, 3, '#c94a38');
+    px(ctx, 4, 8, 8, 3, '#3b7a57');
+    px(ctx, 4, 12, 8, 2, '#c9a152');
+  });
 }

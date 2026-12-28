@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import desaAwalMapData from '../assets/maps/desa-awal.json';
 import guaTirtaMapData from '../assets/maps/gua-tirta-purba.json';
 import hutanPurbaMapData from '../assets/maps/hutan-purba.json';
+import rumahPemainMapData from '../assets/maps/rumah-pemain.json';
 
 /**
  * Sistem pemuatan asset terstruktur SANISKARA.
@@ -22,6 +23,10 @@ export const ASSET_MANIFEST = {
     {
       key: 'map_gua_tirta_purba',
       data: guaTirtaMapData,
+    },
+    {
+      key: 'map_rumah_pemain',
+      data: rumahPemainMapData,
     },
   ],
   audio: [],

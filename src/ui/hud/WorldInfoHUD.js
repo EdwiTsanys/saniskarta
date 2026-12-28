@@ -68,7 +68,8 @@ export class WorldInfoHUD {
   refresh() {
     const inWorld = gameState.activeSceneKey === SCENES.WORLD;
     const inDungeon = gameState.activeSceneKey === SCENES.DUNGEON;
-    const visible = (inWorld || inDungeon) && Boolean(gameState.saveData);
+    const inHome = gameState.activeSceneKey === SCENES.HOME;
+    const visible = (inWorld || inDungeon || inHome) && Boolean(gameState.saveData);
     this.root.setVisible(visible);
     if (!visible) return;
 
@@ -76,6 +77,16 @@ export class WorldInfoHUD {
     if (inDungeon) {
       this.regionText.setText(i18n.t('dungeon.gua_tirta_purba.name'));
       this.envText.setText(i18n.t('dungeon.gua_tirta_purba.subtitle'));
+    } else if (inHome) {
+      this.regionText.setText(i18n.t('home.title'));
+      if (this.lastTimeWeather) {
+        const icon = WEATHER_ICONS[this.lastTimeWeather.weather] || '☀';
+        const periodLabel = i18n.t(`time.${this.lastTimeWeather.period}`);
+        const weatherLabel = i18n.t(`weather.${this.lastTimeWeather.weather}`);
+        this.envText.setText(`${this.lastTimeWeather.clock} • ${periodLabel} • ${icon} ${weatherLabel}`);
+      } else {
+        this.envText.setText(i18n.t('home.subtitle'));
+      }
     } else {
       const regionId = save.world?.currentRegionId || 'desa_awal';
       const regionDef = getRegionDef(regionId);

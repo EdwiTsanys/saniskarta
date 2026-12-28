@@ -178,6 +178,34 @@ export const DISCOVERY_DATABASE = {
     descKey: 'journal.entries.disc_lore_watu_layar.desc',
     trigger: { type: 'manual' },
   },
+  // --- PENEMUAN FASE 8 (MEMANCING & RUMAH PRIBADI) ---
+  disc_ikan_wader: {
+    id: 'disc_ikan_wader',
+    category: 'fauna',
+    rarity: RARITIES.COMMON,
+    nameKey: 'journal.entries.disc_ikan_wader.name',
+    clueKey: 'journal.entries.disc_ikan_wader.clue',
+    descKey: 'journal.entries.disc_ikan_wader.desc',
+    trigger: { type: 'item', itemId: 'ikan_wader' },
+  },
+  disc_ikan_baung_daya: {
+    id: 'disc_ikan_baung_daya',
+    category: 'fauna',
+    rarity: RARITIES.RARE,
+    nameKey: 'journal.entries.disc_ikan_baung_daya.name',
+    clueKey: 'journal.entries.disc_ikan_baung_daya.clue',
+    descKey: 'journal.entries.disc_ikan_baung_daya.desc',
+    trigger: { type: 'item', itemId: 'ikan_baung_daya' },
+  },
+  disc_rumah_raka: {
+    id: 'disc_rumah_raka',
+    category: 'locations',
+    rarity: RARITIES.COMMON,
+    nameKey: 'journal.entries.disc_rumah_raka.name',
+    clueKey: 'journal.entries.disc_rumah_raka.clue',
+    descKey: 'journal.entries.disc_rumah_raka.desc',
+    trigger: { type: 'manual' },
+  },
 };
 
 export const DISCOVERY_LIST = Object.values(DISCOVERY_DATABASE);

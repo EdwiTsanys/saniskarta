@@ -205,6 +205,15 @@ export class WorldScene extends Phaser.Scene {
           this.scene.start(SCENES.DUNGEON, { dungeonId: dungeonId || 'gua_tirta_purba' });
         });
       }),
+      eventBus.on(EVENTS.HOME_ENTER_REQUEST, () => {
+        if (this._isTransitioning) return;
+        this._isTransitioning = true;
+        this.player?.input?.setLocked(true);
+        gameState.persistRuntime();
+        this.cameraManager.fadeOut(260, () => {
+          this.scene.start(SCENES.HOME);
+        });
+      }),
       eventBus.on(EVENTS.FAST_TRAVEL_REQUEST, ({ regionId, spawnKey }) => {
         eventBus.emit(EVENTS.UI_TOAST, {
           message: i18n.t('world.fastTravelToast', { region: i18n.t(`regions.${regionId}`) }),

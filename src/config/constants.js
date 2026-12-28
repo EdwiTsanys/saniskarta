@@ -1,5 +1,5 @@
 export const GAME_TITLE = 'SANISKARA';
-export const GAME_VERSION = '0.7.0';
+export const GAME_VERSION = '0.8.0';
 export const SAVE_SCHEMA_VERSION = 1;
 
 export const VIEWPORT = {
@@ -16,6 +16,7 @@ export const SCENES = {
   CHARACTER_CREATE: 'CharacterCreateScene',
   WORLD: 'WorldScene',
   DUNGEON: 'DungeonScene',
+  HOME: 'HomeScene',
   UI: 'UIScene',
 };
 
@@ -136,6 +137,15 @@ export const EVENTS = {
   BOSS_HUD_UPDATE: 'boss:hud_update',
   BOSS_HUD_HIDE: 'boss:hud_hide',
   BOSS_CLEARED: 'boss:cleared',
+  // Home, Life Activities & Audio (Fase 8)
+  HOME_ENTER_REQUEST: 'home:enter_request',
+  HOME_EXIT_REQUEST: 'home:exit_request',
+  HOME_UPDATED: 'home:updated',
+  HOME_ACTIVITY_OPEN: 'ui:home_activity_open',
+  FISHING_START: 'life:fishing_start',
+  FISH_CAUGHT: 'life:fish_caught',
+  COOKING_COMPLETED: 'life:cooking_completed',
+  SFX_PLAY: 'audio:sfx_play',
 };
 
 export const PALETTE = {

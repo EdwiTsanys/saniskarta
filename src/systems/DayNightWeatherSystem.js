@@ -74,6 +74,12 @@ export class DayNightWeatherSystem {
     this.atmosphereTheme = theme || 'tropical_warm';
   }
 
+  setMinutesOfDay(minutesOfDay) {
+    if (typeof minutesOfDay !== 'number' || !Number.isFinite(minutesOfDay)) return;
+    this.minutesOfDay = ((minutesOfDay % 1440) + 1440) % 1440;
+    this.emitSnapshot();
+  }
+
   update(deltaMs) {
     if (deltaMs <= 0) return;
     this._advanceByRealMs(deltaMs, true);

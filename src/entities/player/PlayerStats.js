@@ -57,6 +57,7 @@ export class PlayerStats {
     this.skillCooldowns = [0, 0, 0];
 
     this.statusEffects = new StatusEffectSystem(() => this.emitSnapshot());
+    this.activeBuffs = [];
 
     this._staminaRegenDelayMs = 0;
     this._emitAccumMs = 0;
@@ -102,11 +103,29 @@ export class PlayerStats {
     this.maxDaya = 30 + this.attributes.spr * 6 + (eq.daya || 0);
 
     const baseWeaponAtk = activeWeapon.damage;
+    let buffAtkMult = 1;
+    let buffDef = 0;
+    let buffSpeed = 0;
+    let buffCrit = 0;
+    for (const b of this.activeBuffs) {
+      if (b.stat === 'atkMult') buffAtkMult += b.amount;
+      if (b.stat === 'def') buffDef += b.amount;
+      if (b.stat === 'speed') buffSpeed += b.amount;
+      if (b.critBonus) buffCrit += b.critBonus;
+    }
+
     this.derived = {
-      atk: Math.round((baseWeaponAtk + (totalStr - 5) * 2.2 + Math.max(0, (eq.atk || 0) - baseWeaponAtk)) * masteryMult),
-      def: Math.floor((this.attributes.vit - 5) * 0.6) + (eq.def || 0),
-      critChance: Math.min(0.65, activeWeapon.critChance + (this.attributes.agi - 5) * 0.012 + (eq.crit || 0)),
-      moveSpeed: Math.min(148, 104 + (this.attributes.agi - 5) * 2 + (eq.speed || 0)),
+      atk: Math.round(
+        (baseWeaponAtk + (totalStr - 5) * 2.2 + Math.max(0, (eq.atk || 0) - baseWeaponAtk)) *
+          masteryMult *
+          buffAtkMult,
+      ),
+      def: Math.floor((this.attributes.vit - 5) * 0.6) + (eq.def || 0) + buffDef,
+      critChance: Math.min(
+        0.65,
+        activeWeapon.critChance + (this.attributes.agi - 5) * 0.012 + (eq.crit || 0) + buffCrit,
+      ),
+      moveSpeed: Math.min(165, 104 + (this.attributes.agi - 5) * 2 + (eq.speed || 0) + buffSpeed),
       skillPower: Math.round((this.attributes.spr - 5) * 2.5),
       staggerBonus: Math.round((totalStr - 5) * 2),
       dayaRegenMult: 1 + (this.attributes.spr - 5) * 0.05 + (eq.dayaRegenBonus || 0),
@@ -240,8 +259,25 @@ export class PlayerStats {
       }
       this.statusEffects._notify();
     }
+    if (effect.buff) {
+      this.applyBuff(effect.buff);
+      return true;
+    }
     this.emitSnapshot();
     return true;
+  }
+
+  applyBuff(buffDef) {
+    if (!buffDef || !buffDef.id) return;
+    this.activeBuffs = this.activeBuffs.filter((b) => b.id !== buffDef.id);
+    this.activeBuffs.push({
+      id: buffDef.id,
+      stat: buffDef.stat,
+      amount: buffDef.amount || 0,
+      critBonus: buffDef.critBonus || 0,
+      remainingMs: buffDef.durationMs || 60000,
+    });
+    this.recalculateDerived({ preserveRatio: true });
   }
 
   hasStamina(cost) {
@@ -341,7 +377,19 @@ export class PlayerStats {
       }
     }
 
-    // 4. Efek status berkala
+    // 4. Efek status berkala & buff makanan/jamu
+    if (this.activeBuffs.length > 0) {
+      let expired = false;
+      for (const b of this.activeBuffs) {
+        b.remainingMs -= deltaMs;
+        if (b.remainingMs <= 0) expired = true;
+      }
+      if (expired) {
+        this.activeBuffs = this.activeBuffs.filter((b) => b.remainingMs > 0);
+        this.recalculateDerived({ preserveRatio: true });
+      }
+    }
+
     this.statusEffects.update(deltaMs, (amount, statusType) => {
       const dealt = this.takeDamage(amount, { ignoreMultiplier: true });
       if (onStatusDamage && dealt > 0) {

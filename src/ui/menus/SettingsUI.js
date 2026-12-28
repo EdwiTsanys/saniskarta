@@ -299,7 +299,9 @@ export class SettingsUI {
     const { bgmVolume, sfxVolume } = gameState.settings;
     const save = gameState.saveData;
     const inWorld =
-      gameState.activeSceneKey === SCENES.WORLD || gameState.activeSceneKey === SCENES.DUNGEON;
+      gameState.activeSceneKey === SCENES.WORLD ||
+      gameState.activeSceneKey === SCENES.DUNGEON ||
+      gameState.activeSceneKey === SCENES.HOME;
 
     this.titleText.setText(i18n.t('settings.title'));
     this.langLabel.setText(i18n.t('settings.languageLabel'));

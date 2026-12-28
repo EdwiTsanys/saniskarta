@@ -264,7 +264,9 @@ export class CombatHUD {
 
   refresh() {
     const inPlay =
-      gameState.activeSceneKey === SCENES.WORLD || gameState.activeSceneKey === SCENES.DUNGEON;
+      gameState.activeSceneKey === SCENES.WORLD ||
+      gameState.activeSceneKey === SCENES.DUNGEON ||
+      gameState.activeSceneKey === SCENES.HOME;
     const visible = inPlay && Boolean(gameState.saveData) && Boolean(this.lastStats);
     this.root.setVisible(visible);
     if (!visible) return;

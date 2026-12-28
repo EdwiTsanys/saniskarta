@@ -8,6 +8,8 @@ import { WorldInfoHUD } from '../ui/hud/WorldInfoHUD.js';
 import { CharacterMenuUI } from '../ui/menus/CharacterMenuUI.js';
 import { CraftForgeUI } from '../ui/menus/CraftForgeUI.js';
 import { DialogueUI } from '../ui/menus/DialogueUI.js';
+import { FishingMiniGameUI } from '../ui/menus/FishingMiniGameUI.js';
+import { HomeActivityUI } from '../ui/menus/HomeActivityUI.js';
 import { InventoryUI } from '../ui/menus/InventoryUI.js';
 import { JournalUI } from '../ui/menus/JournalUI.js';
 import { SettingsUI } from '../ui/menus/SettingsUI.js';
@@ -36,6 +38,8 @@ export class UIScene extends Phaser.Scene {
     this.worldMapUI = new WorldMapUI(this);
     this.journalUI = new JournalUI(this);
     this.dialogueUI = new DialogueUI(this);
+    this.homeActivityUI = new HomeActivityUI(this);
+    this.fishingUI = new FishingMiniGameUI(this);
     this._createToastBanner();
 
     this._keys = {
@@ -84,14 +88,22 @@ export class UIScene extends Phaser.Scene {
     if (this.dialogueUI?.isOpen) {
       this.dialogueUI.update(delta);
     }
+    if (this.homeActivityUI?.isOpen) {
+      this.homeActivityUI.update(delta);
+    }
+    if (this.fishingUI?.isOpen) {
+      this.fishingUI.update(delta);
+    }
   }
 
   _toggleWorldModal(modalName) {
     const inPlay =
-      gameState.activeSceneKey === SCENES.WORLD || gameState.activeSceneKey === SCENES.DUNGEON;
+      gameState.activeSceneKey === SCENES.WORLD ||
+      gameState.activeSceneKey === SCENES.DUNGEON ||
+      gameState.activeSceneKey === SCENES.HOME;
     if (!inPlay) return;
     if (modalName === 'worldMap' && gameState.activeSceneKey === SCENES.DUNGEON) return;
-    if (gameState.activeModal === 'dialogue') return;
+    if (gameState.activeModal === 'dialogue' || gameState.activeModal === 'fishing') return;
     if (gameState.activeModal === modalName) {
       this._closeAllModals();
       return;
@@ -117,6 +129,8 @@ export class UIScene extends Phaser.Scene {
     if (this.worldMapUI?.isOpen) this.worldMapUI.close();
     if (this.journalUI?.isOpen) this.journalUI.close();
     if (this.dialogueUI?.isOpen) this.dialogueUI.close();
+    if (this.homeActivityUI?.isOpen) this.homeActivityUI.close();
+    if (this.fishingUI?.isOpen) this.fishingUI.close();
     gameState.setActiveModal(null);
   }
 
@@ -188,6 +202,8 @@ export class UIScene extends Phaser.Scene {
     this.worldMapUI?.destroy();
     this.journalUI?.destroy();
     this.dialogueUI?.destroy();
+    this.homeActivityUI?.destroy();
+    this.fishingUI?.destroy();
     this.bossBarUI = null;
     this.combatHUD = null;
     this.worldInfoHUD = null;
@@ -198,5 +214,7 @@ export class UIScene extends Phaser.Scene {
     this.worldMapUI = null;
     this.journalUI = null;
     this.dialogueUI = null;
+    this.homeActivityUI = null;
+    this.fishingUI = null;
   }
 }

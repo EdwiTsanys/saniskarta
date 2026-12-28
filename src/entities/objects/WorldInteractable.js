@@ -133,6 +133,31 @@ export class WorldInteractableManager {
   }
 
   _populateDesaAwalExtras(openedChests) {
+    // Pintu Rumah Pribadi Pemain (Fase 8)
+    this.items.push({
+      id: 'home_door_desa',
+      kind: 'home_door',
+      x: 10 * 16,
+      y: 10.5 * 16,
+      range: 32,
+      promptY: 8.6 * 16,
+      getActionLabel: () => i18n.t('world.interactActions.enterHome'),
+    });
+
+    // Spot Memancing Sungai Desa Awal
+    const fishSprite = this.scene.add.image(30.4 * 16, 16.5 * 16, 'px_fishing_spot').setOrigin(0.5, 0.5).setDepth(50);
+    this.items.push({
+      id: 'fishing_spot_desa',
+      kind: 'fishing',
+      regionId: 'desa_awal',
+      x: 30.2 * 16,
+      y: 16.5 * 16,
+      range: 34,
+      promptY: 15.2 * 16,
+      sprite: fishSprite,
+      getActionLabel: () => i18n.t('world.interactActions.fishing'),
+    });
+
     const forgeX = 25.5 * 16;
     const forgeY = 10.5 * 16;
     const forgeSprite = this.scene.add.image(forgeX, forgeY, 'px_forge_table').setOrigin(0.5, 1);
@@ -192,6 +217,20 @@ export class WorldInteractableManager {
   }
 
   _populateHutanPurbaExtras(openedChests) {
+    // Spot Memancing Sungai Berkabut Hutan Purba
+    const fishSprite = this.scene.add.image(26.2 * 16, 13.8 * 16, 'px_fishing_spot').setOrigin(0.5, 0.5).setDepth(50);
+    this.items.push({
+      id: 'fishing_spot_hutan',
+      kind: 'fishing',
+      regionId: 'hutan_purba',
+      x: 26.2 * 16,
+      y: 14.3 * 16,
+      range: 36,
+      promptY: 12.8 * 16,
+      sprite: fishSprite,
+      getActionLabel: () => i18n.t('world.interactActions.fishing'),
+    });
+
     // Gerbang Gua Dungeon Hutan Purba (siap Fase 7)
     this.items.push({
       id: 'dungeon_gate_hutan',
@@ -414,6 +453,16 @@ export class WorldInteractableManager {
     if (target.kind === 'dungeon_gate') {
       eventBus.emit(EVENTS.DUNGEON_GATE_INSPECTED, { gateId: target.id });
       eventBus.emit(EVENTS.DUNGEON_ENTER_REQUEST, { dungeonId: 'gua_tirta_purba' });
+      return true;
+    }
+
+    if (target.kind === 'home_door') {
+      eventBus.emit(EVENTS.HOME_ENTER_REQUEST, {});
+      return true;
+    }
+
+    if (target.kind === 'fishing') {
+      eventBus.emit(EVENTS.FISHING_START, { regionId: target.regionId || this.regionId });
       return true;
     }
 

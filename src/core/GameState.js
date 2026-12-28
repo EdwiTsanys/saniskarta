@@ -23,6 +23,7 @@ class GameState {
       dayNightWeather: null,
       questSystem: null,
       discoverySystem: null,
+      homeLifeSystem: null,
     };
   }
 
@@ -57,6 +58,7 @@ class GameState {
       dayNightWeather: systems?.dayNightWeather || null,
       questSystem: systems?.questSystem || null,
       discoverySystem: systems?.discoverySystem || null,
+      homeLifeSystem: systems?.homeLifeSystem || null,
     };
   }
 
@@ -144,6 +146,12 @@ class GameState {
     }
     if (this.runtime.discoverySystem) {
       next.discoveries = this.runtime.discoverySystem.serialize();
+    }
+    if (this.runtime.homeLifeSystem) {
+      next.home = {
+        ...next.home,
+        ...this.runtime.homeLifeSystem.serialize(),
+      };
     }
 
     this.saveData = saveManager.saveGame(next);

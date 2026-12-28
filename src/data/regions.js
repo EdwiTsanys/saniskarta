@@ -21,6 +21,7 @@ export const REGION_DATABASE = {
     defaultSpawn: 'player_spawn',
     spawns: {
       player_spawn: { x: 10 * 16, y: 11.5 * 16 },
+      from_home: { x: 10 * 16, y: 11.2 * 16 },
       prasasti: { x: 27.5 * 16, y: 14 * 16 },
       from_hutan_purba: { x: 22.5 * 16, y: 4.5 * 16 },
     },
