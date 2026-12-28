@@ -62,10 +62,22 @@ export class CombatHUD {
     this.barRect = { x, y, w, h };
 
     this.topBg = this.scene.add.graphics();
-    this.topBg.fillStyle(PALETTE.WOOD_DARK, 0.86);
-    this.topBg.fillRect(x, y, w, h);
-    this.topBg.lineStyle(1, PALETTE.WOOD_BORDER, 0.8);
-    this.topBg.strokeRect(x, y, w, h);
+    this._drawCenterBoxFrame(false);
+
+    // Badge [C] kecil di pojok kanan atas kotak bar (penanda klik untuk buka Profil & Atribut)
+    const cBadgeBg = this.scene.add.graphics();
+    cBadgeBg.fillStyle(0x0b1514, 0.96);
+    cBadgeBg.fillRect(x + w - 13, y - 5, 16, 12);
+    cBadgeBg.lineStyle(1, PALETTE.WOOD_BORDER, 0.9);
+    cBadgeBg.strokeRect(x + w - 13, y - 5, 16, 12);
+    const cBadgeTxt = this.scene.add
+      .text(x + w - 5, y + 1, 'C', {
+        fontFamily: 'Courier New, monospace',
+        fontSize: '8px',
+        fontStyle: 'bold',
+        color: '#f4c96b',
+      })
+      .setOrigin(0.5);
 
     this.nameText = this.scene.add.text(x + 8, y + 3, '', {
       fontFamily: 'Courier New, monospace',
@@ -75,7 +87,7 @@ export class CombatHUD {
     });
 
     this.hpValue = this.scene.add
-      .text(x + w - 8, y + 3, '', {
+      .text(x + w - 20, y + 3, '', {
         fontFamily: 'Courier New, monospace',
         fontSize: '10px',
         fontStyle: 'bold',
@@ -99,6 +111,17 @@ export class CombatHUD {
       })
       .setOrigin(1, 0);
 
+    // Zona klik/sentuh seluruh kotak Nama + HP/Stamina/Daya/EXP -> buka CharacterMenuUI [C]
+    this.profileHit = this.scene.add
+      .rectangle(x + w / 2, y + h / 2, w, h, 0x000000, 0)
+      .setInteractive({ useHandCursor: true });
+    this.profileHit.on('pointerover', () => this._drawCenterBoxFrame(true));
+    this.profileHit.on('pointerout', () => this._drawCenterBoxFrame(false));
+    this.profileHit.on('pointerdown', () => {
+      if (gameState.isAnyModalOpen()) return;
+      eventBus.emit(EVENTS.UI_OPEN_MODAL, { modal: 'character' });
+    });
+
     this.statusText = this.scene.add
       .text(VIEWPORT.WIDTH / 2, y - 14, '', {
         fontFamily: 'Courier New, monospace',
@@ -118,8 +141,20 @@ export class CombatHUD {
       this.barGraphics,
       this.staValue,
       this.dayaValue,
+      cBadgeBg,
+      cBadgeTxt,
+      this.profileHit,
       this.statusText,
     ]);
+  }
+
+  _drawCenterBoxFrame(hovered) {
+    const { x, y, w, h } = this.barRect;
+    this.topBg.clear();
+    this.topBg.fillStyle(hovered ? 0x1e3834 : PALETTE.WOOD_DARK, hovered ? 0.94 : 0.86);
+    this.topBg.fillRect(x, y, w, h);
+    this.topBg.lineStyle(hovered ? 2 : 1, hovered ? PALETTE.DAYA_CYAN : PALETTE.WOOD_BORDER, 0.9);
+    this.topBg.strokeRect(x, y, w, h);
   }
 
   _buildBottomCombatDock() {

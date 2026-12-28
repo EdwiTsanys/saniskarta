@@ -46,7 +46,6 @@ export class WorldInfoHUD {
       eventBus.on(EVENTS.QUEST_COMPLETED, () => this.refresh()),
       eventBus.on(EVENTS.DISCOVERY_UNLOCKED, () => this.refresh()),
       eventBus.on(EVENTS.ECONOMY_UPDATED, () => this.refresh()),
-      eventBus.on(EVENTS.PLAYER_STATS_UPDATED, () => this._refreshStatPointDot()),
       eventBus.on(EVENTS.TIME_WEATHER_UPDATED, (snap) => {
         this.lastTimeWeather = snap;
         this._refreshTimeBar();
@@ -218,33 +217,15 @@ export class WorldInfoHUD {
   }
 
   _buildTopRightIconBar() {
-    const startX = VIEWPORT.WIDTH - 242;
+    // Ringkas: hanya 3 ikon inti (Tas [I], Tempa [K], Toggle Analog [HP])
+    // karena Karakter [C] di klik kotak HP/Nama, Peta [M] di Mini-Map kiri, & Jurnal [L] di Tracker kiri
+    const startX = VIEWPORT.WIDTH - 116;
     const y = 28;
     const step = 42;
 
-    // 1. Karakter [C]
-    this.btnChar = this._createIconButton({
-      x: startX,
-      y,
-      badge: 'C',
-      drawIcon: (g, cx, cy) => {
-        g.fillStyle(0xf3ead3, 1);
-        g.fillCircle(cx, cy - 5, 4);
-        g.fillRect(cx - 7, cy + 1, 14, 8);
-        g.fillStyle(0x4de1c1, 1);
-        g.fillRect(cx - 4, cy + 3, 8, 4);
-      },
-      onClick: () => eventBus.emit(EVENTS.UI_OPEN_MODAL, { modal: 'character' }),
-    });
-    // Titik notifikasi hijau bila ada unspent stat points
-    this.statPointDot = this.scene.add
-      .circle(startX - 13, y - 13, 4, PALETTE.STAMINA_GREEN)
-      .setVisible(false);
-    this.root.add(this.statPointDot);
-
-    // 2. Tas & Perlengkapan [I]
+    // 1. Tas & Perlengkapan [I]
     this.btnInv = this._createIconButton({
-      x: startX + step,
+      x: startX,
       y,
       badge: 'I',
       drawIcon: (g, cx, cy) => {
@@ -261,9 +242,9 @@ export class WorldInfoHUD {
       onClick: () => eventBus.emit(EVENTS.UI_OPEN_MODAL, { modal: 'inventory' }),
     });
 
-    // 3. Tempa & Kerajinan [K]
+    // 2. Tempa & Kerajinan [K]
     this.btnCraft = this._createIconButton({
-      x: startX + step * 2,
+      x: startX + step,
       y,
       badge: 'K',
       drawIcon: (g, cx, cy) => {
@@ -278,52 +259,9 @@ export class WorldInfoHUD {
       onClick: () => eventBus.emit(EVENTS.UI_OPEN_MODAL, { modal: 'craft' }),
     });
 
-    // 4. Jurnal & Penemuan [L]
-    this.btnJournal = this._createIconButton({
-      x: startX + step * 3,
-      y,
-      badge: 'L',
-      drawIcon: (g, cx, cy) => {
-        // Ikon buku terbuka
-        g.fillStyle(0x8c5a34, 1);
-        g.fillRect(cx - 9, cy - 7, 18, 14);
-        g.fillStyle(0xf3ead3, 1);
-        g.fillRect(cx - 7, cy - 5, 6, 10);
-        g.fillRect(cx + 1, cy - 5, 6, 10);
-        g.fillStyle(0x4de1c1, 1);
-        g.fillRect(cx - 6, cy - 2, 4, 2);
-        g.fillRect(cx + 2, cy + 1, 4, 2);
-      },
-      onClick: () => eventBus.emit(EVENTS.UI_OPEN_MODAL, { modal: 'journal' }),
-    });
-
-    // 5. Peta Dunia [M]
-    this.btnMap = this._createIconButton({
-      x: startX + step * 4,
-      y,
-      badge: 'M',
-      drawIcon: (g, cx, cy) => {
-        // Ikon peta lipat
-        g.fillStyle(0xe6d3a7, 1);
-        g.fillRect(cx - 8, cy - 6, 5, 12);
-        g.fillStyle(0xd4bc8a, 1);
-        g.fillRect(cx - 3, cy - 5, 6, 12);
-        g.fillStyle(0xe6d3a7, 1);
-        g.fillRect(cx + 3, cy - 6, 5, 12);
-        g.fillStyle(0x3b7a57, 1);
-        g.fillRect(cx - 6, cy - 2, 4, 4);
-        g.fillStyle(0xd94e4e, 1);
-        g.fillRect(cx + 3, cy - 1, 3, 3);
-      },
-      onClick: () => {
-        if (gameState.activeSceneKey === SCENES.DUNGEON) return;
-        eventBus.emit(EVENTS.UI_OPEN_MODAL, { modal: 'worldMap' });
-      },
-    });
-
-    // 6. Toggle Kontrol Sentuh / Analog [HP]
+    // 3. Toggle Kontrol Sentuh / Analog [HP]
     this.btnTouchToggle = this._createIconButton({
-      x: startX + step * 5,
+      x: startX + step * 2,
       y,
       badge: 'HP',
       drawIcon: (g, cx, cy) => {
@@ -497,11 +435,6 @@ export class WorldInfoHUD {
     this.infoBg.strokeRect(VIEWPORT.WIDTH - w - 10, 50, w, 34);
   }
 
-  _refreshStatPointDot() {
-    const pts = gameState.runtime.player?.stats?.unspentStatPoints ?? 0;
-    this.statPointDot.setVisible(pts > 0);
-  }
-
   update(deltaMs) {
     if (!this.root.visible) return;
     this._playerDotAccum += deltaMs;
@@ -556,7 +489,6 @@ export class WorldInfoHUD {
     this._drawMiniMapTerrain();
     this._refreshQuestTracker();
     this._refreshTimeBar();
-    this._refreshStatPointDot();
   }
 
   destroy() {
