@@ -1,6 +1,10 @@
 node_modules/
 dist/
 docs/
+.vercel/
 package-lock.json
 .DS_Store
 *.log
+
+.vercel
+.env*
