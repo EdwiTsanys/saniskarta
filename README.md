@@ -1,5 +1,7 @@
 # SANISKARA
 
+**Mainkan Langsung (Desktop & Mobile):** https://saniskarta.vercel.app
+
 **SANISKARA** adalah game browser 2D Pixel-Art **Action-Adventure RPG** bernuansa fantasi Indonesia/Nusantara yang dapat dimainkan di **Desktop** maupun **Perangkat Mobile (Touch & Virtual Analog)**.
 
 Jelajahi desa tropis dan hutan purba yang hidup dengan siklus siang-malam serta cuaca dinamis, lawan makhluk yang terseret *Noda*, taklukkan dungeon *handcrafted* & Boss multi-fase, racik jamu Nusantara, memancing di tepi sungai, dan bangun rumah pribadimu.
@@ -42,5 +44,5 @@ Build produksi:
 npm run build
 ```
 
-## Deploy ke Vercel
-Repositori ini sudah dilengkapi `vercel.json` dan siap di-deploy langsung melalui dashboard Vercel (*Import Git Repository* → *Deploy*).
+## Deployment
+Proyek ini di-deploy di **Vercel** dan dapat dimainkan langsung di https://saniskarta.vercel.app (konfigurasi tersedia pada `vercel.json`).
