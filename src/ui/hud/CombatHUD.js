@@ -45,6 +45,7 @@ export class CombatHUD {
       eventBus.on(EVENTS.ECONOMY_UPDATED, () => this.refresh()),
       eventBus.on(EVENTS.INVENTORY_UPDATED, () => this.refresh()),
       eventBus.on(EVENTS.EQUIPMENT_UPDATED, () => this.refresh()),
+      eventBus.on(EVENTS.ACHIEVEMENT_UPDATED, () => this.refresh()),
       eventBus.on(EVENTS.PLAYER_STATS_UPDATED, (snapshot) => {
         this.lastStats = snapshot;
         this.refresh();
@@ -292,8 +293,10 @@ export class CombatHUD {
     const inventory = gameState.runtime.inventory;
     const { x, y, w } = this.barRect;
 
-    const ptsSuffix = st.unspentStatPoints > 0 ? `  (+${st.unspentStatPoints} [C])` : '';
-    this.nameText.setText(`${save.player.name} • Lv.${st.level}${ptsSuffix}`);
+    const ptsSuffix = st.unspentStatPoints > 0 ? ` (+${st.unspentStatPoints})` : '';
+    const titleLabel = gameState.runtime.achievementSystem?.getEquippedTitleLabel() || '';
+    const nameWithTitle = titleLabel ? `${save.player.name} «${titleLabel}»` : save.player.name;
+    this.nameText.setText(`${nameWithTitle} • Lv.${st.level}${ptsSuffix}`);
     this.hpValue.setText(`${i18n.t('combat.hp')} ${st.hp}/${st.maxHp}`);
     this.staValue.setText(`${i18n.t('combat.stamina')} ${st.stamina}/${st.maxStamina}`);
     this.dayaValue.setText(`${i18n.t('combat.daya')} ${st.daya}/${st.maxDaya}`);

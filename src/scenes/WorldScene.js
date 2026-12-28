@@ -10,6 +10,7 @@ import { NpcManager } from '../entities/npcs/NpcManager.js';
 import { LootDropManager } from '../entities/objects/LootDrop.js';
 import { WorldInteractableManager } from '../entities/objects/WorldInteractable.js';
 import { Player } from '../entities/player/Player.js';
+import { AchievementSystem } from '../systems/AchievementSystem.js';
 import { CombatFeedback } from '../systems/CombatFeedback.js';
 import { CombatSystem } from '../systems/CombatSystem.js';
 import { DayNightWeatherSystem } from '../systems/DayNightWeatherSystem.js';
@@ -69,6 +70,7 @@ export class WorldScene extends Phaser.Scene {
     this.dayNightWeather.setAtmosphereTheme(this.regionDef.atmosphereTheme);
     this.questSystem = new QuestSystem(save.quests);
     this.discoverySystem = new DiscoverySystem(save.discoveries);
+    this.achievementSystem = new AchievementSystem(save.achievements);
 
     // 2. Tilemap Wilayah Aktif
     this.tilemapManager = new TilemapManager(this).build(
@@ -111,9 +113,14 @@ export class WorldScene extends Phaser.Scene {
       setDepth: (d) => this.player.visual.setDepth(d),
     });
 
-    // Hubungkan sistem event-driven (QuestSystem & DiscoverySystem) ke runtime
+    // Hubungkan sistem event-driven (QuestSystem, DiscoverySystem, AchievementSystem) ke runtime
     this.questSystem.bindRuntime({ inventory: this.inventorySystem });
     this.discoverySystem.bindRuntime({ playerStats: this.player.stats });
+    this.achievementSystem.bindRuntime({
+      saveData: save,
+      discoverySystem: this.discoverySystem,
+      questSystem: this.questSystem,
+    });
 
     gameState.setRuntimeSystems({
       player: this.player,
@@ -123,6 +130,7 @@ export class WorldScene extends Phaser.Scene {
       dayNightWeather: this.dayNightWeather,
       questSystem: this.questSystem,
       discoverySystem: this.discoverySystem,
+      achievementSystem: this.achievementSystem,
     });
 
     // Catat kunjungan wilayah setelah DiscoverySystem & QuestSystem aktif agar otomatis memicu penemuan/misi!
@@ -368,6 +376,7 @@ export class WorldScene extends Phaser.Scene {
 
     this.questSystem?.unbind();
     this.discoverySystem?.unbind();
+    this.achievementSystem?.unbind();
     gameState.setRuntimeSystems(null);
 
     if (this.atmosphereManager) {
@@ -417,6 +426,7 @@ export class WorldScene extends Phaser.Scene {
     }
     this.questSystem = null;
     this.discoverySystem = null;
+    this.achievementSystem = null;
     this.dayNightWeather = null;
     this.cameraManager = null;
   }

@@ -24,6 +24,7 @@ class GameState {
       questSystem: null,
       discoverySystem: null,
       homeLifeSystem: null,
+      achievementSystem: null,
       worldEntities: null,
     };
   }
@@ -60,6 +61,7 @@ class GameState {
       questSystem: systems?.questSystem || null,
       discoverySystem: systems?.discoverySystem || null,
       homeLifeSystem: systems?.homeLifeSystem || null,
+      achievementSystem: systems?.achievementSystem || null,
       worldEntities: systems?.worldEntities || null,
     };
   }
@@ -154,6 +156,9 @@ class GameState {
         ...next.home,
         ...this.runtime.homeLifeSystem.serialize(),
       };
+    }
+    if (this.runtime.achievementSystem) {
+      next.achievements = this.runtime.achievementSystem.serialize();
     }
 
     this.saveData = saveManager.saveGame(next);

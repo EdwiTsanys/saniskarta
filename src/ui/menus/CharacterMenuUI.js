@@ -288,6 +288,9 @@ export class CharacterMenuUI {
       eventBus.on(EVENTS.ECONOMY_UPDATED, () => {
         if (this.isOpen) this.refresh();
       }),
+      eventBus.on(EVENTS.ACHIEVEMENT_UPDATED, () => {
+        if (this.isOpen) this.refresh();
+      }),
     ];
   }
 
@@ -342,7 +345,8 @@ export class CharacterMenuUI {
     const { left, top } = this.bounds;
 
     this.titleText.setText(i18n.t('menus.character.title'));
-    this.profileNameText.setText(name);
+    const titleLabel = gameState.runtime.achievementSystem?.getEquippedTitleLabel() || '';
+    this.profileNameText.setText(titleLabel ? `${name} «${titleLabel}»` : name);
     this.profileLevelText.setText(`Lv.${snap.level}   •   EXP ${snap.exp}/${snap.expNext}`);
     this.profileEconomyText.setText(
       `${i18n.t('currencies.keping')}: ${economy?.keping ?? 0}   •   ${i18n.t('currencies.serpihan_daya')}: ${economy?.serpihanDaya ?? 0}`,

@@ -147,6 +147,9 @@ export const EVENTS = {
   FISH_CAUGHT: 'life:fish_caught',
   COOKING_COMPLETED: 'life:cooking_completed',
   SFX_PLAY: 'audio:sfx_play',
+  // Achievements & Titles (v1.1)
+  ACHIEVEMENT_UNLOCKED: 'achievement:unlocked',
+  ACHIEVEMENT_UPDATED: 'achievement:updated',
 };
 
 export const PALETTE = {

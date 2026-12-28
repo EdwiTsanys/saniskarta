@@ -10,6 +10,7 @@ import { EnemyBase } from '../entities/enemies/EnemyBase.js';
 import { LootDropManager } from '../entities/objects/LootDrop.js';
 import { ensureInteractableTextures } from '../entities/objects/WorldInteractable.js';
 import { Player } from '../entities/player/Player.js';
+import { AchievementSystem } from '../systems/AchievementSystem.js';
 import { CombatFeedback } from '../systems/CombatFeedback.js';
 import { CombatSystem } from '../systems/CombatSystem.js';
 import { DiscoverySystem } from '../systems/DiscoverySystem.js';
@@ -68,6 +69,7 @@ export class DungeonScene extends Phaser.Scene {
     this.equipmentSystem = new EquipmentSystem(save.equipment);
     this.questSystem = new QuestSystem(save.quests);
     this.discoverySystem = new DiscoverySystem(save.discoveries);
+    this.achievementSystem = new AchievementSystem(save.achievements);
 
     // 2. Tilemap Gua Tirta Purba
     this.tilemapManager = new TilemapManager(this).build(
@@ -110,6 +112,11 @@ export class DungeonScene extends Phaser.Scene {
 
     this.questSystem.bindRuntime({ inventory: this.inventorySystem });
     this.discoverySystem.bindRuntime({ playerStats: this.player.stats });
+    this.achievementSystem.bindRuntime({
+      saveData: save,
+      discoverySystem: this.discoverySystem,
+      questSystem: this.questSystem,
+    });
 
     gameState.setRuntimeSystems({
       player: this.player,
@@ -118,6 +125,7 @@ export class DungeonScene extends Phaser.Scene {
       economy: this.economySystem,
       questSystem: this.questSystem,
       discoverySystem: this.discoverySystem,
+      achievementSystem: this.achievementSystem,
       worldEntities: {
         npcs: [],
         interactables: this.interactables,
@@ -346,23 +354,61 @@ export class DungeonScene extends Phaser.Scene {
       this.enemies.push(enemy);
     }
 
-    // Boss Multi-Fase Pertama: Maheswara Watu (hanya spawn jika belum pernah ditaklukkan, atau tampilkan aura tenang)
+    // Boss Multi-Fase Pertama: Maheswara Watu (atau Altar Tantangan Ulang Boss jika sudah pernah dikalahkan!)
     const alreadyCleared = (save.dungeons?.clearedIds || []).includes(this.dungeonDef.id);
     if (!alreadyCleared) {
-      const bossDef = getBossDef(this.dungeonDef.bossId);
-      this.boss = new BossController(this, bossDef, 22.5 * 16, 6.5 * 16, {
-        onDefeated: () => this._handleBossVictory(),
-      });
-      this.collisionManager.bindEntity(this.boss.physicsAnchor, this.tilemapManager.layers.collision);
-      this.depthSortManager.register({
-        getFootY: () => this.boss.getFootY(),
-        setDepth: (d) => this.boss.setDepth(d),
-      });
-      // Masukkan Boss ke daftar target CombatSystem agar semua serangan & skill otomatis mengenainya!
-      this.enemies.push(this.boss);
+      this._spawnBossInstance(false);
     } else {
-      // Altar tenang bercahaya Daya Saniskara jika sudah selesai
-      this.add.circle(22.5 * 16, 6.5 * 16, 26, PALETTE.DAYA_CYAN, 0.22).setDepth(6);
+      this._activateRematchAltar();
+    }
+  }
+
+  _spawnBossInstance(isRematch = false) {
+    this._isRematchFight = isRematch;
+    if (this.rematchAura && this.rematchAura.scene) {
+      this.rematchAura.setVisible(false);
+    }
+    const bossDef = getBossDef(this.dungeonDef.bossId);
+    this.boss = new BossController(this, bossDef, 22.5 * 16, 6.5 * 16, {
+      onDefeated: () => this._handleBossVictory(isRematch),
+    });
+    this.collisionManager.bindEntity(this.boss.physicsAnchor, this.tilemapManager.layers.collision);
+    this.depthSortManager.register({
+      getFootY: () => this.boss.getFootY(),
+      setDepth: (d) => this.boss.setDepth(d),
+    });
+    this.enemies.push(this.boss);
+  }
+
+  _activateRematchAltar() {
+    if (!this.rematchAura) {
+      this.rematchAura = this.add
+        .circle(22.5 * 16, 6.5 * 16, 22, PALETTE.DAYA_CYAN, 0.22)
+        .setStrokeStyle(2, PALETTE.TROPICAL_SUN, 0.85)
+        .setDepth(6);
+      this.tweens.add({
+        targets: this.rematchAura,
+        scale: 1.14,
+        alpha: 0.36,
+        duration: 1300,
+        yoyo: true,
+        repeat: -1,
+      });
+    } else if (this.rematchAura.scene) {
+      this.rematchAura.setVisible(true);
+    }
+
+    if (!this.interactables.some((it) => it.id === 'boss_rematch_altar')) {
+      this.interactables.push({
+        id: 'boss_rematch_altar',
+        kind: 'rematch',
+        x: 22.5 * 16,
+        y: 6.5 * 16,
+        range: 34,
+        promptY: 6.5 * 16 - 24,
+        isAvailable: () => !this.boss || !this.boss.isAlive(),
+        getActionLabel: () => i18n.t('world.interactActions.bossRematch'),
+      });
     }
   }
 
@@ -448,16 +494,23 @@ export class DungeonScene extends Phaser.Scene {
     }
   }
 
-  _handleBossVictory() {
+  _handleBossVictory(isRematch = false) {
     const rw = this.dungeonDef.rewards;
     this.combatFeedback.showRingBurst(22.5 * 16, 6.5 * 16, 68, PALETTE.TROPICAL_SUN, 520);
 
-    // Hadiah Boss: EXP, Keping, 5 Serpihan Daya, Relic Legendaris Inti Watu Penyeimbang
-    this.player.stats.gainExp(rw.exp);
-    this.economySystem.addKeping(rw.keping);
-    this.economySystem.addSerpihanDaya(rw.serpihanDaya);
-    for (const it of rw.items || []) {
-      this.inventorySystem.addItem(it.itemId, it.qty, { allowPending: true });
+    if (isRematch) {
+      // Hadiah Tantangan Ulang Boss (farming Serpihan Daya & Keping tanpa duplikasi Relik)
+      this.player.stats.gainExp(100);
+      this.economySystem.addKeping(60);
+      this.economySystem.addSerpihanDaya(2);
+    } else {
+      // Hadiah Boss Pertama: EXP, Keping, 5 Serpihan Daya, Relic Legendaris Inti Watu Penyeimbang
+      this.player.stats.gainExp(rw.exp);
+      this.economySystem.addKeping(rw.keping);
+      this.economySystem.addSerpihanDaya(rw.serpihanDaya);
+      for (const it of rw.items || []) {
+        this.inventorySystem.addItem(it.itemId, it.qty, { allowPending: true });
+      }
     }
 
     // Simpan status Dungeon Cleared, Boss Defeated, & Trofi Boss (untuk pajangan Rumah di Fase 8!)
@@ -481,11 +534,15 @@ export class DungeonScene extends Phaser.Scene {
       bossId: this.dungeonDef.bossId,
       dungeonId: this.dungeonDef.id,
       trophyId: this.dungeonDef.trophyId,
+      isRematch,
     });
     gameState.persistRuntime();
 
+    // Munculkan Altar Tantangan Ulang agar pemain bisa menantang lagi kapan saja
+    this.time.delayedCall(1200, () => this._activateRematchAltar());
+
     eventBus.emit(EVENTS.UI_TOAST, {
-      message: i18n.t('dungeon.bossDefeatedToast'),
+      message: i18n.t(isRematch ? 'dungeon.bossRematchVictoryToast' : 'dungeon.bossDefeatedToast'),
       duration: 4200,
     });
   }
@@ -559,6 +616,13 @@ export class DungeonScene extends Phaser.Scene {
 
       this.combatFeedback.showRingBurst(t.x, t.y, 24, PALETTE.TROPICAL_SUN, 320);
       eventBus.emit(EVENTS.UI_TOAST, { message: i18n.t('world.chestOpened'), duration: 2800 });
+    } else if (t.kind === 'rematch' && (!this.boss || !this.boss.isAlive())) {
+      this.combatFeedback.showRingBurst(22.5 * 16, 6.5 * 16, 54, PALETTE.NODA_VIOLET, 420);
+      this._spawnBossInstance(true);
+      eventBus.emit(EVENTS.UI_TOAST, {
+        message: i18n.t('dungeon.bossRematchStartToast'),
+        duration: 2800,
+      });
     } else if (t.kind === 'exit') {
       this._exitToForest();
     }
@@ -634,6 +698,7 @@ export class DungeonScene extends Phaser.Scene {
     eventBus.emit(EVENTS.BOSS_HUD_HIDE, {});
     this.questSystem?.unbind();
     this.discoverySystem?.unbind();
+    this.achievementSystem?.unbind();
     gameState.setRuntimeSystems(null);
 
     this.combatSystem?.destroy();

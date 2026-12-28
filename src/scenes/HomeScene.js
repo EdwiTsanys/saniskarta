@@ -5,6 +5,7 @@ import { gameState } from '../core/GameState.js';
 import { i18n } from '../core/LocalizationManager.js';
 import { HOME_FURNITURE_DB } from '../data/lifeActivities.js';
 import { Player } from '../entities/player/Player.js';
+import { AchievementSystem } from '../systems/AchievementSystem.js';
 import { CombatFeedback } from '../systems/CombatFeedback.js';
 import { DayNightWeatherSystem } from '../systems/DayNightWeatherSystem.js';
 import { DiscoverySystem } from '../systems/DiscoverySystem.js';
@@ -92,6 +93,7 @@ export class HomeScene extends Phaser.Scene {
     this.questSystem = new QuestSystem(save.quests);
     this.discoverySystem = new DiscoverySystem(save.discoveries);
     this.homeLifeSystem = new HomeLifeSystem(save.home);
+    this.achievementSystem = new AchievementSystem(save.achievements);
 
     // 3. Player di teras depan pintu rumah
     const spawn = { x: 12.5 * 16, y: 12.4 * 16 };
@@ -111,9 +113,15 @@ export class HomeScene extends Phaser.Scene {
       questSystem: this.questSystem,
       discoverySystem: this.discoverySystem,
       homeLifeSystem: this.homeLifeSystem,
+      achievementSystem: this.achievementSystem,
     });
     this.questSystem.bindRuntime({ inventory: this.inventorySystem });
     this.discoverySystem.bindRuntime({ playerStats: this.player.stats });
+    this.achievementSystem.bindRuntime({
+      saveData: save,
+      discoverySystem: this.discoverySystem,
+      questSystem: this.questSystem,
+    });
 
     // Buka Discovery Rumah Pribadi pada kunjungan pertama
     this.discoverySystem.unlock('disc_rumah_raka');
@@ -398,6 +406,7 @@ export class HomeScene extends Phaser.Scene {
     this._unsubs = [];
     this.questSystem?.unbind();
     this.discoverySystem?.unbind();
+    this.achievementSystem?.unbind();
     if (gameState.runtime.player === this.player) {
       gameState.setRuntimeSystems({});
     }

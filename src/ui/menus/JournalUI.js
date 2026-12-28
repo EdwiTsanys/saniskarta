@@ -65,14 +65,14 @@ export class JournalUI {
       })
       .setOrigin(1, 0);
 
-    // 2 Tab Utama: Misi vs Jurnal Penemuan
+    // 3 Tab Utama: Misi | Penemuan | Pencapaian & Gelar
     this.btnTabQuests = new PixelButton(scene, {
-      x: left + 190,
+      x: left + 132,
       y: top + 66,
-      width: 336,
+      width: 222,
       height: 28,
       label: '',
-      fontSize: '12px',
+      fontSize: '11px',
       onClick: () => {
         this.activeTab = 'quests';
         this.page = 0;
@@ -82,14 +82,29 @@ export class JournalUI {
     });
 
     this.btnTabDiscovery = new PixelButton(scene, {
-      x: left + 540,
+      x: left + 365,
       y: top + 66,
-      width: 336,
+      width: 222,
       height: 28,
       label: '',
-      fontSize: '12px',
+      fontSize: '11px',
       onClick: () => {
         this.activeTab = 'discovery';
+        this.page = 0;
+        this.selectedIdx = 0;
+        this.refresh();
+      },
+    });
+
+    this.btnTabAchievements = new PixelButton(scene, {
+      x: left + 598,
+      y: top + 66,
+      width: 222,
+      height: 28,
+      label: '',
+      fontSize: '11px',
+      onClick: () => {
+        this.activeTab = 'achievements';
         this.page = 0;
         this.selectedIdx = 0;
         this.refresh();
@@ -197,13 +212,38 @@ export class JournalUI {
       wordWrap: { width: dw },
       lineSpacing: 5,
     });
-    this.detailExtra = scene.add.text(dx, top + 278, '', {
+    this.detailExtra = scene.add.text(dx, top + 266, '', {
       fontFamily: 'Courier New, monospace',
       fontSize: '11px',
       color: '#c9be9f',
       wordWrap: { width: dw },
       lineSpacing: 5,
     });
+
+    // Tombol Aksi Tab Pencapaian (Klaim Hadiah & Pasang/Lepas Gelar)
+    this.btnClaimAch = new PixelButton(scene, {
+      x: dx + 82,
+      y: top + 368,
+      width: 156,
+      height: 28,
+      label: '',
+      fontSize: '10px',
+      variant: 'primary',
+      onClick: () => this._handleClaimAchievement(),
+    });
+    this.btnClaimAch.setVisible(false);
+
+    this.btnEquipTitle = new PixelButton(scene, {
+      x: dx + 250,
+      y: top + 368,
+      width: 156,
+      height: 28,
+      label: '',
+      fontSize: '10px',
+      variant: 'secondary',
+      onClick: () => this._handleEquipTitle(),
+    });
+    this.btnEquipTitle.setVisible(false);
 
     this.btnClose = new PixelButton(scene, {
       x: cx,
@@ -223,6 +263,7 @@ export class JournalUI {
       this.progressHeader,
       this.btnTabQuests.container,
       this.btnTabDiscovery.container,
+      this.btnTabAchievements.container,
       ...this.categoryBtns.map((c) => c.btn.container),
       ...this.rowViews.flatMap((r) => [r.bg, r.label, r.tag, r.hit]),
       this.btnPrev.container,
@@ -231,6 +272,8 @@ export class JournalUI {
       this.detailMeta,
       this.detailBody,
       this.detailExtra,
+      this.btnClaimAch.container,
+      this.btnEquipTitle.container,
       this.btnClose.container,
     ]);
 
@@ -242,6 +285,9 @@ export class JournalUI {
         if (this.isOpen) this.refresh();
       }),
       eventBus.on(EVENTS.DISCOVERY_UNLOCKED, () => {
+        if (this.isOpen) this.refresh();
+      }),
+      eventBus.on(EVENTS.ACHIEVEMENT_UPDATED, () => {
         if (this.isOpen) this.refresh();
       }),
     ];
@@ -263,7 +309,7 @@ export class JournalUI {
   }
 
   refresh() {
-    const { questSystem, discoverySystem } = gameState.runtime;
+    const { questSystem, discoverySystem, achievementSystem } = gameState.runtime;
     if (!questSystem || !discoverySystem) return;
 
     this.titleText.setText(i18n.t('journal.title'));
@@ -273,14 +319,26 @@ export class JournalUI {
     this.btnTabDiscovery
       .setLabel(i18n.t('journal.tabDiscovery'))
       .setVariant(this.activeTab === 'discovery' ? 'primary' : 'secondary');
+    this.btnTabAchievements
+      .setLabel(i18n.t('journal.tabAchievements'))
+      .setVariant(this.activeTab === 'achievements' ? 'primary' : 'secondary');
     this.btnClose.setLabel(i18n.t('common.close'));
 
-    const discProg = discoverySystem.getProgress('all');
-    this.progressHeader.setText(
-      i18n.t('journal.progressLabel', { found: discProg.found, total: discProg.total }),
-    );
-
     const isDisc = this.activeTab === 'discovery';
+    const isAch = this.activeTab === 'achievements';
+
+    if (isAch && achievementSystem) {
+      const s = achievementSystem.getSummary();
+      this.progressHeader.setText(
+        i18n.t('achievements.progressHeader', { unlocked: s.unlocked, total: s.total }),
+      );
+    } else {
+      const discProg = discoverySystem.getProgress('all');
+      this.progressHeader.setText(
+        i18n.t('journal.progressLabel', { found: discProg.found, total: discProg.total }),
+      );
+    }
+
     for (const c of this.categoryBtns) {
       c.btn.setVisible(isDisc);
       if (isDisc) {
@@ -293,6 +351,8 @@ export class JournalUI {
 
     if (isDisc) {
       this._currentList = discoverySystem.getEntries(this.discoveryCategory);
+    } else if (isAch && achievementSystem) {
+      this._currentList = achievementSystem.getEntries();
     } else {
       this._currentList = [
         ...questSystem.active.map((q) => ({ kind: 'active', questId: q.questId, def: getQuestDef(q.questId) })),
@@ -345,6 +405,22 @@ export class JournalUI {
             .setVisible(true);
           row.tag.setText('???').setColor('#64706e').setVisible(true);
         }
+      } else if (isAch) {
+        row.label
+          .setText(i18n.t(item.nameKey))
+          .setColor(item.unlocked ? RARITY_COLORS[item.rarity] || '#f4c96b' : '#8c9996')
+          .setVisible(true);
+        const tagStr = item.unlocked
+          ? item.claimed
+            ? item.equippedTitle
+              ? '★'
+              : '✓'
+            : '[!]'
+          : `${item.current}/${item.target}`;
+        row.tag
+          .setText(tagStr)
+          .setColor(item.unlocked && !item.claimed ? '#f4c96b' : item.unlocked ? '#8fd14f' : '#9db3ae')
+          .setVisible(true);
       } else {
         const isMain = item.def.kind === 'main';
         row.label
@@ -373,12 +449,58 @@ export class JournalUI {
   }
 
   _refreshDetail(questSystem) {
+    this.btnClaimAch.setVisible(false);
+    this.btnEquipTitle.setVisible(false);
+
     const selected = this._currentList[this.selectedIdx];
     if (!selected) {
       this.detailTitle.setText('');
       this.detailMeta.setText('');
       this.detailBody.setText(i18n.t('journal.noQuests'));
       this.detailExtra.setText('');
+      return;
+    }
+
+    if (this.activeTab === 'achievements') {
+      this.detailTitle
+        .setText(i18n.t(selected.nameKey))
+        .setColor(selected.unlocked ? RARITY_COLORS[selected.rarity] || '#f4c96b' : '#9db3ae');
+      this.detailMeta.setText(
+        `${i18n.t(`rarities.${selected.rarity}`)}  •  ${selected.current}/${selected.target}  •  ${
+          selected.unlocked ? i18n.t('achievements.statusUnlocked') : i18n.t('achievements.statusLocked')
+        }`,
+      );
+      this.detailBody.setText(i18n.t(selected.descKey));
+
+      const rewardParts = [];
+      if (selected.reward?.keping) rewardParts.push(`${selected.reward.keping} ${i18n.t('currencies.keping')}`);
+      if (selected.reward?.serpihanDaya) {
+        rewardParts.push(`${selected.reward.serpihanDaya} ${i18n.t('currencies.serpihan_daya')}`);
+      }
+      const titleName = i18n.t(selected.titleKey);
+      this.detailExtra.setText(
+        [
+          `${i18n.t('achievements.rewardLabel')}: ${rewardParts.join(' • ')}`,
+          `${i18n.t('achievements.titleRewardLabel')}: «${titleName}»`,
+        ].join('\n'),
+      );
+
+      if (selected.unlocked) {
+        this.btnClaimAch
+          .setLabel(
+            selected.claimed ? i18n.t('achievements.claimedBtn') : i18n.t('achievements.claimBtn'),
+          )
+          .setDisabled(selected.claimed)
+          .setVisible(true);
+        this.btnEquipTitle
+          .setLabel(
+            selected.equippedTitle
+              ? i18n.t('achievements.unequipTitleBtn')
+              : i18n.t('achievements.equipTitleBtn'),
+          )
+          .setVariant(selected.equippedTitle ? 'primary' : 'secondary')
+          .setVisible(true);
+      }
       return;
     }
 
@@ -442,6 +564,38 @@ export class JournalUI {
     }
 
     this.detailExtra.setText(lines.join('\n'));
+  }
+
+  _handleClaimAchievement() {
+    const selected = this._currentList[this.selectedIdx];
+    const { achievementSystem, economy } = gameState.runtime;
+    if (!selected || !achievementSystem || !economy) return;
+    const res = achievementSystem.claimReward(selected.id, economy);
+    if (res.ok) {
+      gameState.persistRuntime();
+      eventBus.emit(EVENTS.UI_TOAST, {
+        message: i18n.t('achievements.claimedToast', { name: i18n.t(selected.nameKey) }),
+        duration: 2400,
+      });
+      this.refresh();
+    }
+  }
+
+  _handleEquipTitle() {
+    const selected = this._currentList[this.selectedIdx];
+    const { achievementSystem } = gameState.runtime;
+    if (!selected || !achievementSystem) return;
+    if (achievementSystem.equipTitle(selected.id)) {
+      gameState.persistRuntime();
+      const label = achievementSystem.getEquippedTitleLabel();
+      eventBus.emit(EVENTS.UI_TOAST, {
+        message: label
+          ? i18n.t('achievements.titleEquippedToast', { title: label })
+          : i18n.t('achievements.titleRemovedToast'),
+        duration: 2000,
+      });
+      this.refresh();
+    }
   }
 
   destroy() {
