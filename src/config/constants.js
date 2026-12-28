@@ -14,6 +14,7 @@ export const SCENES = {
   PRELOAD: 'PreloadScene',
   TITLE: 'TitleScene',
   CHARACTER_CREATE: 'CharacterCreateScene',
+  PROLOGUE: 'PrologueScene',
   WORLD: 'WorldScene',
   DUNGEON: 'DungeonScene',
   HOME: 'HomeScene',

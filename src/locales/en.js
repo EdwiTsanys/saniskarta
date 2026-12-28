@@ -27,8 +27,6 @@ export const en = {
     continueGame: 'Continue Adventure',
     newGame: 'Start New Adventure',
     settings: 'Settings',
-    fullscreenBtn: '⛶ Fullscreen',
-    exitFullscreenBtn: '⛶ Exit Fullscreen',
     saveInfoEmpty: 'No saved adventure data found yet.',
     saveInfoExists: 'Saved profile: {name} • Lv.{level} • {region}',
     phaseNoticeTitle: 'SANISKARA — Nusantara Adventure Edition',
@@ -606,6 +604,35 @@ export const en = {
     journalPreviewSub: 'Discovered: {found}/{total} • Click to open',
     touchEnabledToast: 'Virtual Analog & Touch Controls enabled.',
     touchDisabledToast: 'Virtual Analog & Touch Controls hidden.',
+  },
+  prologue: {
+    header: 'PROLOGUE — CHRONICLE OF SANISKARA',
+    nextBtn: 'Continue ▸',
+    startBtn: 'Enter Starter Village ▸',
+    skipBtn: 'Skip Prologue ⏭',
+    tapHint: 'Tap screen or press [Space] / [Enter] to continue',
+    slides: {
+      slide1: {
+        title: 'I. The Spring of Ancient Days',
+        body: 'Long ago, before villages were ever built, the Nusantara realm flourished under pure light called Daya Saniskara—flowing from a Sacred Spring deep within the primeval forest.',
+      },
+      slide2: {
+        title: 'II. The Fracture of Balance',
+        body: 'Yet human greed fought over that living spring. From the shattered balance seeped a dark corruption named Noda—creeping into ancient roots, stones, and wild creatures.',
+      },
+      slide3: {
+        title: 'III. The Stele Seals & Stone Guardians',
+        body: 'Ancestors and master smiths sealed the source of Noda deep inside Ancient Tirta Cavern using Ancient Steles and stone guardians, leaving the Bende Gong in the village as a warning.',
+      },
+      slide4: {
+        title: 'IV. Silence of the Bende Gong',
+        body: 'Centuries passed... Now in Starter Village, the Bende Gong has suddenly fallen silent. Mists of Noda stir once more from the Ancient Forest, awakening restless beasts and guardians.',
+      },
+      slide5: {
+        title: 'V. Dawn of the Wanderer',
+        body: 'On a quiet morning, a wanderer named {name} awakens in Starter Village. Speak with Elder Ki Wira, attune the Ancient Steles, and uncover the forgotten secrets of Saniskara...',
+      },
+    },
   },
   stats: { vit: 'Vitality', str: 'Strength', agi: 'Agility', spr: 'Spirit', end: 'Endurance' },
   currencies: { keping: 'Keping', serpihan_daya: 'Daya Shards' },

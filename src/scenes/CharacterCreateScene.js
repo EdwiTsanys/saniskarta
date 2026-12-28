@@ -458,7 +458,7 @@ export class CharacterCreateScene extends Phaser.Scene {
 
     this.cameras.main.fadeOut(280, 10, 18, 17);
     this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
-      this.scene.start(SCENES.WORLD);
+      this.scene.start(SCENES.PROLOGUE);
     });
   }
 

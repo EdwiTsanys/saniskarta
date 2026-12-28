@@ -27,8 +27,6 @@ export const id = {
     continueGame: 'Lanjutkan Petualangan',
     newGame: 'Mulai Petualangan Baru',
     settings: 'Pengaturan',
-    fullscreenBtn: '⛶ Layar Penuh',
-    exitFullscreenBtn: '⛶ Keluar Penuh',
     saveInfoEmpty: 'Belum ada data petualangan tersimpan.',
     saveInfoExists: 'Data tersimpan: {name} • Lv.{level} • {region}',
     phaseNoticeTitle: 'SANISKARA — Edisi Petualangan Nusantara',
@@ -606,6 +604,35 @@ export const id = {
     journalPreviewSub: 'Penemuan: {found}/{total} • Klik untuk buka',
     touchEnabledToast: 'Kontrol Analog & Sentuh (HP) aktif.',
     touchDisabledToast: 'Kontrol Analog & Sentuh disembunyikan.',
+  },
+  prologue: {
+    header: 'PROLOG — KISAH TANAH SANISKARA',
+    nextBtn: 'Lanjutkan ▸',
+    startBtn: 'Masuki Desa Awal ▸',
+    skipBtn: 'Lewati Prolog ⏭',
+    tapHint: 'Ketuk layar atau tekan [Spasi] / [Enter] untuk melanjutkan',
+    slides: {
+      slide1: {
+        title: 'I. Mata Air Zaman Silam',
+        body: 'Dahulu kala, jauh sebelum desa-desa berdiri, tanah Nusantara disuburkan oleh aliran cahaya murni bernama Daya Saniskara—memancar dari Sendang Kehidupan di jantung rimba purba.',
+      },
+      slide2: {
+        title: 'II. Retaknya Keseimbangan',
+        body: 'Namun keserakahan manusia memperebutkan mata air suci itu. Dari retakan keseimbangan, merembeslah hawa kelam bernama Noda—merasuk ke akar pepohonan, bebatuan, dan makhluk rimba.',
+      },
+      slide3: {
+        title: 'III. Segel Prasasti & Penjaga Batu',
+        body: 'Para leluhur dan empu terdahulu menyegel sumber Noda di kedalaman Gua Tirta Purba dengan jaringan Batu Prasasti serta penjaga batu kuno, lalu meninggalkan Genta Bende di desa sebagai tanda bahaya.',
+      },
+      slide4: {
+        title: 'IV. Sunyinya Genta Bende',
+        body: 'Berabad-abad berlalu... Kini di Desa Awal, Genta Bende mendadak membisu. Kabut Noda kembali merayap dari Hutan Purba, membuat penjaga batu dan satwa rimba kembali gelisah.',
+      },
+      slide5: {
+        title: 'V. Fajar Sang Pengembara',
+        body: 'Di pagi yang baru, seorang pengembara bernama {name} terbangun di Desa Awal. Temui Tetua Ki Wira, selaraskan kembali Batu Prasasti, dan ungkap rahasia yang terpendam di tanah Saniskara...',
+      },
+    },
   },
   stats: { vit: 'Raga', str: 'Tenaga', agi: 'Ketangkasan', spr: 'Daya', end: 'Stamina' },
   currencies: { keping: 'Keping', serpihan_daya: 'Serpihan Daya' },

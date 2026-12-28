@@ -6,6 +6,7 @@ import { CharacterCreateScene } from './scenes/CharacterCreateScene.js';
 import { DungeonScene } from './scenes/DungeonScene.js';
 import { HomeScene } from './scenes/HomeScene.js';
 import { PreloadScene } from './scenes/PreloadScene.js';
+import { PrologueScene } from './scenes/PrologueScene.js';
 import { TitleScene } from './scenes/TitleScene.js';
 import { UIScene } from './scenes/UIScene.js';
 import { WorldScene } from './scenes/WorldScene.js';
@@ -15,6 +16,7 @@ const config = createGameConfig([
   PreloadScene,
   TitleScene,
   CharacterCreateScene,
+  PrologueScene,
   WorldScene,
   DungeonScene,
   HomeScene,
