@@ -6,6 +6,10 @@ import { i18n } from '../../core/LocalizationManager.js';
 import { getAnyItemDef } from '../../data/itemRegistry.js';
 import { regionTransitionSystem } from '../../systems/RegionTransitionSystem.js';
 
+// Interaksi yang membuka dialog/kolom teks atau panel menu dikunci saat bertarung;
+// sementara aksi langsung (collect bahan, buka peti, masuk dungeon/rumah, prasasti) tetap bebas!
+const COMBAT_BLOCKED_KINDS = new Set(['npc', 'shop', 'forge', 'fishing']);
+
 function px(ctx, x, y, w, h, color) {
   ctx.fillStyle = color;
   ctx.fillRect(x, y, w, h);
@@ -517,7 +521,13 @@ export class WorldInteractableManager {
       }
     }
 
-    if (nearest && combatLocked) {
+    const isTargetBlocked = Boolean(
+      nearest &&
+        combatLocked &&
+        (nearest.blocksInCombat || COMBAT_BLOCKED_KINDS.has(nearest.kind)),
+    );
+
+    if (isTargetBlocked) {
       this.activeTarget = null;
       this.blockedTarget = nearest;
       this.promptText
@@ -539,6 +549,10 @@ export class WorldInteractableManager {
     } else {
       this.promptText.setVisible(false);
     }
+  }
+
+  hasBlockedTarget() {
+    return Boolean(this.blockedTarget);
   }
 
   notifyCombatBlockedIfNearby() {

@@ -319,8 +319,8 @@ export class WorldScene extends Phaser.Scene {
       });
 
       if (this.player.input.isInteractJustPressed()) {
-        if (this.combatSystem?.isCombatInteractionLocked()) {
-          this.interactableManager?.notifyCombatBlockedIfNearby();
+        if (this.interactableManager?.hasBlockedTarget()) {
+          this.interactableManager.notifyCombatBlockedIfNearby();
         } else {
           this.interactableManager?.tryInteract(this.player);
         }

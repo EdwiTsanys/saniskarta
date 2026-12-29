@@ -567,7 +567,7 @@ export class DungeonScene extends Phaser.Scene {
     }
 
     const combatLocked = Boolean(this.combatSystem?.isCombatInteractionLocked());
-    if (nearest && combatLocked) {
+    if (nearest && combatLocked && nearest.blocksInCombat) {
       this.activeTarget = null;
       this.blockedTarget = nearest;
       this.promptText
@@ -592,14 +592,12 @@ export class DungeonScene extends Phaser.Scene {
   }
 
   _tryInteract() {
-    if (this.combatSystem?.isCombatInteractionLocked()) {
-      if (this.blockedTarget) {
-        eventBus.emit(EVENTS.UI_TOAST, {
-          message: i18n.t('world.interactCombatLockedToast'),
-          tone: 'danger',
-          duration: 1800,
-        });
-      }
+    if (this.blockedTarget) {
+      eventBus.emit(EVENTS.UI_TOAST, {
+        message: i18n.t('world.interactCombatLockedToast'),
+        tone: 'danger',
+        duration: 1800,
+      });
       return;
     }
     const t = this.activeTarget;
