@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { EVENTS, SCENES, VIEWPORT } from '../config/constants.js';
+import { EVENTS, PALETTE, SCENES, VIEWPORT } from '../config/constants.js';
 import { eventBus } from '../core/EventBus.js';
 import { gameState } from '../core/GameState.js';
 import { i18n } from '../core/LocalizationManager.js';
@@ -181,14 +181,37 @@ export class WorldScene extends Phaser.Scene {
       this.enemies.push(enemy);
     }
 
-    // 8. CombatSystem
+    // 8. CombatSystem (+ Zona Suci Batu Prasasti radius 78px agar monster cuek & tak bisa menyerang di sekitar Prasasti)
+    const prasastiSafeRadius = 78;
     this.combatSystem = new CombatSystem(this, this.player, this.enemies, {
       respawnPoint: this.prasastiPoint,
+      safeZonePoint: this.prasastiPoint,
+      safeZoneRadius: prasastiSafeRadius,
       collisionLayer: this.tilemapManager.layers.collision,
       waterLayer: this.tilemapManager.layers.water,
       inventory: this.inventorySystem,
       lootDrops: this.lootDropManager,
       feedback: this.combatFeedback,
+    });
+
+    // Aura lingkaran lembut penanda Zona Suci Batu Prasasti
+    this.prasastiSafeAura = this.add
+      .circle(
+        this.prasastiPoint.x,
+        this.prasastiPoint.y - 6,
+        prasastiSafeRadius,
+        PALETTE.DAYA_CYAN,
+        0.06,
+      )
+      .setStrokeStyle(1, PALETTE.DAYA_CYAN, 0.28)
+      .setDepth(4);
+    this.tweens.add({
+      targets: this.prasastiSafeAura,
+      alpha: 0.11,
+      duration: 2100,
+      ease: 'Sine.easeInOut',
+      yoyo: true,
+      repeat: -1,
     });
 
     // Expose daftar entitas dunia untuk titik radar live pada Mini-Map
@@ -392,6 +415,10 @@ export class WorldScene extends Phaser.Scene {
       this.atmosphereManager.destroy();
       this.atmosphereManager = null;
     }
+    if (this.prasastiSafeAura && this.prasastiSafeAura.scene) {
+      this.prasastiSafeAura.destroy();
+    }
+    this.prasastiSafeAura = null;
     if (this.npcManager) {
       this.npcManager.destroy();
       this.npcManager = null;

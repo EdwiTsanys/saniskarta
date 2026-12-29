@@ -25,6 +25,8 @@ export class CombatSystem {
     this.player = player;
     this.enemies = enemies;
     this.respawnPoint = config.respawnPoint;
+    this.safeZonePoint = config.safeZonePoint || null;
+    this.safeZoneRadius = config.safeZoneRadius ?? 78;
     this.collisionLayer = config.collisionLayer || null;
     this.waterLayer = config.waterLayer || null;
     this.inventory = config.inventory || null;
@@ -82,6 +84,26 @@ export class CombatSystem {
     return this._isRespawning || this._respawnGraceMs > 0;
   }
 
+  /**
+   * Zona Suci di sekeliling Batu Prasasti pemulihan: monster tidak boleh mengincar,
+   * mengejar, maupun melukai pemain di dalam radius ini.
+   */
+  isPlayerInSafeZone() {
+    if (!this.safeZonePoint || !this.player) return false;
+    return (
+      Phaser.Math.Distance.Between(
+        this.player.x,
+        this.player.y,
+        this.safeZonePoint.x,
+        this.safeZonePoint.y,
+      ) <= this.safeZoneRadius
+    );
+  }
+
+  isPlayerSafeFromAggro() {
+    return this.isPlayerRespawnProtected() || this.isPlayerInSafeZone();
+  }
+
   _clearEnemyProjectiles() {
     for (let i = this.projectiles.length - 1; i >= 0; i -= 1) {
       const p = this.projectiles[i];
@@ -103,6 +125,8 @@ export class CombatSystem {
     if (this._wasAttackHeld || this.chargeHoldMs > 0 || this.attackCooldownMs > 0) {
       return true;
     }
+    // Di dalam Zona Suci Batu Prasasti, interaksi pemulihan/Prasasti selalu terbuka bebas
+    if (this.isPlayerInSafeZone()) return false;
     if (this.player && Array.isArray(this.enemies)) {
       for (const e of this.enemies) {
         if (!e?.isAlive?.()) continue;
@@ -574,7 +598,14 @@ export class CombatSystem {
   }
 
   resolveEnemyAttackOnPlayer({ damage, sourceX, sourceY, knockback = 120, statusEffect = null }) {
-    if (this._isRespawning || this._respawnGraceMs > 0 || this.player.stats.isDead()) return 'ignored';
+    if (
+      this._isRespawning ||
+      this._respawnGraceMs > 0 ||
+      this.isPlayerInSafeZone() ||
+      this.player.stats.isDead()
+    ) {
+      return 'ignored';
+    }
     this._combatInteractLockMs = 1500;
 
     if (this.player.controller.canTriggerPerfectDodge()) {

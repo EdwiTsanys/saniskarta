@@ -46,14 +46,23 @@ export class EnemyAI {
 
     const playerSafe =
       player.stats.isDead() ||
+      Boolean(combatSystem?.isPlayerSafeFromAggro?.()) ||
       Boolean(combatSystem?.isPlayerRespawnProtected?.()) ||
       this.calmTimerMs > 0;
 
     if (playerSafe && this.state !== 'idle' && this.state !== 'patrol') {
-      this.state = 'idle';
-      this.stateTimerMs = 900;
       e.telegraphGraphics.clear();
-      body.setVelocity(0, 0);
+      // Jika sedang di dekat Prasasti / pemain aman, monster cuek dan jalan pulang ke titik spawn
+      const distHome = Phaser.Math.Distance.Between(e.x, e.y, e.spawnX, e.spawnY);
+      if (distHome > 12) {
+        this.patrolTarget = { x: e.spawnX, y: e.spawnY };
+        this.state = 'patrol';
+        this.stateTimerMs = 2600;
+      } else {
+        this.state = 'idle';
+        this.stateTimerMs = 900;
+        body.setVelocity(0, 0);
+      }
       return;
     }
 

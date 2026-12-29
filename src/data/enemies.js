@@ -248,7 +248,7 @@ export const REGION_ENEMY_SPAWNS = {
   pesisir_selatan: [
     { enemyId: 'coral_crab', x: 10.5 * 16, y: 18.5 * 16 },
     { enemyId: 'coral_crab', x: 28 * 16, y: 19.5 * 16 },
-    { enemyId: 'tainted_jelly', x: 24 * 16, y: 21 * 16 },
+    { enemyId: 'tainted_jelly', x: 27 * 16, y: 20.5 * 16 },
     { enemyId: 'tainted_jelly', x: 34 * 16, y: 16.5 * 16 },
     { enemyId: 'coral_crab', x: 33 * 16, y: 9.5 * 16 },
     { enemyId: 'watu_layar_sentinel', x: 38.5 * 16, y: 13.5 * 16 },

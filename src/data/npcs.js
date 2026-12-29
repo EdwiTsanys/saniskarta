@@ -72,10 +72,11 @@ export const NPC_DATABASE = {
     accentColor: '#4dc4d9',
     interactRange: 36,
     schedule: {
-      morning: { x: 16.8 * 16, y: 22.5 * 16 },
-      noon: { x: 17.2 * 16, y: 19.5 * 16 },
-      evening: { x: 16.8 * 16, y: 23.5 * 16 },
-      night: { x: 21 * 16, y: 14 * 16 },
+      // Tetap berjaga di sekitar Dermaga Nelayan sepanjang hari & malam
+      morning: { x: 16.5 * 16, y: 22.5 * 16 },
+      noon: { x: 17.3 * 16, y: 23.2 * 16 },
+      evening: { x: 16.5 * 16, y: 24.0 * 16 },
+      night: { x: 16.2 * 16, y: 21.8 * 16 },
     },
   },
 };
