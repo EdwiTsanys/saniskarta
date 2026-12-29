@@ -247,6 +247,32 @@ export class EnemyBase {
     }
   }
 
+  /**
+   * Mengembalikan musuh ke titik spawn & status tenang saat karakter pemain dikalahkan,
+   * agar monster tidak langsung mengejar/menyerang ulang setelah respawn.
+   */
+  resetAfterPlayerDefeat() {
+    if (!this._alive) return;
+    this._knockbackTimerMs = 0;
+    this._knockbackVel = { x: 0, y: 0 };
+    this.stagger = 0;
+    this.statusEffects.clearAll();
+    if (this.telegraphGraphics && this.telegraphGraphics.scene) {
+      this.telegraphGraphics.clear();
+    }
+    this.physicsAnchor.setPosition(this.spawnX, this.spawnY);
+    if (this.physicsBody) {
+      this.physicsBody.reset(this.spawnX, this.spawnY);
+      this.physicsBody.setVelocity(0, 0);
+    }
+    if (this.container && this.container.scene) {
+      this.container.setPosition(Math.round(this.spawnX), Math.round(this.spawnY + 5));
+    }
+    this.ai.reset();
+    this.ai.setCalmTimer(3000);
+    this._redrawOverheadBar();
+  }
+
   destroy() {
     if (this.telegraphGraphics && this.telegraphGraphics.scene) {
       this.telegraphGraphics.destroy();

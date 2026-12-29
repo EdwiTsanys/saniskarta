@@ -91,6 +91,8 @@ export const en = {
     dungeonLockedToast: 'The Ancient Forest Cavern gate is still tightly sealed by Noda energy.',
     fastTravelToast: 'Fast traveling to {region} Stele...',
     interactPrompt: 'E - {action}',
+    interactCombatLockedPrompt: '⚔ Cannot interact during combat',
+    interactCombatLockedToast: '⚔ You cannot interact while in combat!',
     interactActions: {
       prasasti: 'Attune & Restore at Stele',
       forge: 'Open Forge & Crafting Table',

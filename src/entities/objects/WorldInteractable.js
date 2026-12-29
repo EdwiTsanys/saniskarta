@@ -122,6 +122,8 @@ export class WorldInteractableManager {
     this.regionId = 'desa_awal';
     this.items = [];
     this.activeTarget = null;
+    this.blockedTarget = null;
+    this._combatToastCooldownMs = 0;
     this.npcManager = null;
 
     ensureInteractableTextures(scene);
@@ -481,6 +483,10 @@ export class WorldInteractableManager {
   }
 
   update(deltaMs, player, combatLocked = false) {
+    if (this._combatToastCooldownMs > 0) {
+      this._combatToastCooldownMs = Math.max(0, this._combatToastCooldownMs - deltaMs);
+    }
+
     for (const item of this.items) {
       if (item.kind === 'gather' && item.respawnTimerMs > 0) {
         item.respawnTimerMs = Math.max(0, item.respawnTimerMs - deltaMs);
@@ -490,9 +496,10 @@ export class WorldInteractableManager {
       }
     }
 
-    if (gameState.isAnyModalOpen() || combatLocked) {
+    if (gameState.isAnyModalOpen()) {
       this.promptText.setVisible(false);
       this.activeTarget = null;
+      this.blockedTarget = null;
       return;
     }
 
@@ -510,15 +517,39 @@ export class WorldInteractableManager {
       }
     }
 
+    if (nearest && combatLocked) {
+      this.activeTarget = null;
+      this.blockedTarget = nearest;
+      this.promptText
+        .setText(i18n.t('world.interactCombatLockedPrompt'))
+        .setColor('#ff9b85')
+        .setPosition(Math.round(nearest.x), Math.round(nearest.promptY))
+        .setVisible(true);
+      return;
+    }
+
+    this.blockedTarget = null;
     this.activeTarget = nearest;
     if (nearest) {
       this.promptText
         .setText(i18n.t('world.interactPrompt', { action: nearest.getActionLabel() }))
+        .setColor('#f4c96b')
         .setPosition(Math.round(nearest.x), Math.round(nearest.promptY))
         .setVisible(true);
     } else {
       this.promptText.setVisible(false);
     }
+  }
+
+  notifyCombatBlockedIfNearby() {
+    if (!this.blockedTarget || this._combatToastCooldownMs > 0) return false;
+    this._combatToastCooldownMs = 1500;
+    eventBus.emit(EVENTS.UI_TOAST, {
+      message: i18n.t('world.interactCombatLockedToast'),
+      tone: 'danger',
+      duration: 1800,
+    });
+    return true;
   }
 
   tryInteract(player) {
@@ -649,6 +680,8 @@ export class WorldInteractableManager {
     }
     this.items = [];
     this.activeTarget = null;
+    this.blockedTarget = null;
+    this._combatToastCooldownMs = 0;
     this.npcManager = null;
   }
 }

@@ -295,11 +295,12 @@ export class WorldScene extends Phaser.Scene {
         this.combatSystem?.handlePlayerStatusTick(amount, statusType);
       });
 
-      if (
-        this.player.input.isInteractJustPressed() &&
-        !this.combatSystem?.isCombatInteractionLocked()
-      ) {
-        this.interactableManager?.tryInteract(this.player);
+      if (this.player.input.isInteractJustPressed()) {
+        if (this.combatSystem?.isCombatInteractionLocked()) {
+          this.interactableManager?.notifyCombatBlockedIfNearby();
+        } else {
+          this.interactableManager?.tryInteract(this.player);
+        }
       }
 
       this._checkRegionExits();

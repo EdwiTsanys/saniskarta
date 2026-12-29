@@ -91,6 +91,8 @@ export const id = {
     dungeonLockedToast: 'Gerbang Gua Hutan Purba masih tersegel rapat oleh aura Noda.',
     fastTravelToast: 'Berpindah cepat ke Batu Prasasti {region}...',
     interactPrompt: 'E - {action}',
+    interactCombatLockedPrompt: '⚔ Tidak bisa interaksi saat bertarung',
+    interactCombatLockedToast: '⚔ Tidak bisa berinteraksi saat sedang bertarung!',
     interactActions: {
       prasasti: 'Selaraskan & Pulih di Prasasti',
       forge: 'Buka Meja Tempa & Kerajinan',

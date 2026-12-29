@@ -39,6 +39,7 @@ export class CombatSystem {
     this._wasAttackHeld = false;
     this.hitstopTimerMs = 0;
     this._combatInteractLockMs = 0;
+    this._respawnGraceMs = 0;
     this._isRespawning = false;
 
     this.projectiles = [];
@@ -69,27 +70,57 @@ export class CombatSystem {
     if (this._combatInteractLockMs > 0) {
       this._combatInteractLockMs = Math.max(0, this._combatInteractLockMs - deltaMs);
     }
+    if (this._respawnGraceMs > 0) {
+      this._respawnGraceMs = Math.max(0, this._respawnGraceMs - deltaMs);
+    }
 
     this._handlePlayerInputs(deltaMs);
     this._updateProjectiles(deltaMs);
   }
 
+  isPlayerRespawnProtected() {
+    return this._isRespawning || this._respawnGraceMs > 0;
+  }
+
+  _clearEnemyProjectiles() {
+    for (let i = this.projectiles.length - 1; i >= 0; i -= 1) {
+      const p = this.projectiles[i];
+      if (p.owner === 'enemy') {
+        if (p.sprite && p.sprite.scene) p.sprite.destroy();
+        this.projectiles.splice(i, 1);
+      }
+    }
+  }
+
   /**
-   * Mencegah interaksi [E] (NPC, warung, peti, pintu, dll.) terpicu saat pemain sedang
-   * menyerang atau aktif bertarung melawan monster di dekatnya.
+   * Mencegah interaksi [E] (NPC, warung, peti, pintu, dll.) terpicu di SEMUA map saat pemain:
+   * - sedang menahan/mengayun serangan atau cooldown serangan,
+   * - baru bertarung melawan monster di dekatnya, atau
+   * - sedang berhadapan/dikejar/diserang monster maupun Boss hidup di dekatnya.
    */
   isCombatInteractionLocked() {
     if (this._isRespawning) return true;
     if (this._wasAttackHeld || this.chargeHoldMs > 0 || this.attackCooldownMs > 0) {
       return true;
     }
-    if (this._combatInteractLockMs > 0 && this.player && Array.isArray(this.enemies)) {
-      const hasNearbyAliveEnemy = this.enemies.some(
-        (e) =>
-          e?.isAlive?.() &&
-          Phaser.Math.Distance.Between(this.player.x, this.player.y, e.x, e.y) <= 150,
-      );
-      if (hasNearbyAliveEnemy) return true;
+    if (this.player && Array.isArray(this.enemies)) {
+      for (const e of this.enemies) {
+        if (!e?.isAlive?.()) continue;
+        // Boss aktif di Dungeon mengunci interaksi non-combat
+        if (e.engaged) return true;
+        const dist = Phaser.Math.Distance.Between(this.player.x, this.player.y, e.x, e.y);
+        // Monster sedang berhadapan / aggro (mengejar, telegraph, menyerang, recover)
+        const aiState = e.ai?.state;
+        const isHostile =
+          aiState === 'chase' ||
+          aiState === 'telegraph' ||
+          aiState === 'attack' ||
+          aiState === 'recover';
+        if (isHostile && dist <= 170) return true;
+        // Monster hidup tepat berhadapan di depan pemain pada jarak dekat
+        if (dist <= 82 && !this.isPlayerRespawnProtected()) return true;
+        if (this._combatInteractLockMs > 0 && dist <= 175) return true;
+      }
     }
     return false;
   }
@@ -543,7 +574,7 @@ export class CombatSystem {
   }
 
   resolveEnemyAttackOnPlayer({ damage, sourceX, sourceY, knockback = 120, statusEffect = null }) {
-    if (this._isRespawning || this.player.stats.isDead()) return 'ignored';
+    if (this._isRespawning || this._respawnGraceMs > 0 || this.player.stats.isDead()) return 'ignored';
     this._combatInteractLockMs = 1500;
 
     if (this.player.controller.canTriggerPerfectDodge()) {
@@ -606,13 +637,24 @@ export class CombatSystem {
   _triggerNonPunitiveRespawn() {
     this._isRespawning = true;
     this._cancelCharge();
+    this._combatInteractLockMs = 0;
+    this._clearEnemyProjectiles();
+    for (const enemy of this.enemies || []) {
+      enemy.resetAfterPlayerDefeat?.();
+    }
     this.player.input.setLocked(true);
     eventBus.emit(EVENTS.PLAYER_DEFEATED, {});
 
     this.scene.cameras.main.fadeOut(380, 10, 18, 17);
     this.scene.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
       if (!this.scene?.sys?.isActive()) return;
+      this._clearEnemyProjectiles();
+      for (const enemy of this.enemies || []) {
+        enemy.resetAfterPlayerDefeat?.();
+      }
       this.player.teleportAndRestore(this.respawnPoint.x, this.respawnPoint.y);
+      this._respawnGraceMs = 3000;
+      this.player.controller.grantBriefInvulnerability(3000);
       this.player.input.setLocked(false);
       this._isRespawning = false;
       if (this.onPlayerRespawn) this.onPlayerRespawn();

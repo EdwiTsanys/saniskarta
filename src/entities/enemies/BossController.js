@@ -184,8 +184,17 @@ export class BossController {
     eventBus.emit(EVENTS.BOSS_HUD_HIDE, {});
   }
 
+  resetAfterPlayerDefeat() {
+    this.resetForRetry();
+  }
+
   update(deltaMs, player, combatSystem) {
     if (!this._alive) return;
+    if (combatSystem?.isPlayerRespawnProtected?.() || player.stats.isDead()) {
+      if (this.physicsBody) this.physicsBody.setVelocity(0, 0);
+      this.telegraphGraphics.clear();
+      return;
+    }
 
     // Status DoT (Poison / Burn)
     this.statusEffects.update(deltaMs, (amount, statusType) => {

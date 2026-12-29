@@ -548,9 +548,10 @@ export class DungeonScene extends Phaser.Scene {
   }
 
   _updateInteractables() {
-    if (gameState.isAnyModalOpen() || this.combatSystem?.isCombatInteractionLocked()) {
+    if (gameState.isAnyModalOpen()) {
       this.promptText.setVisible(false);
       this.activeTarget = null;
+      this.blockedTarget = null;
       return;
     }
 
@@ -565,10 +566,24 @@ export class DungeonScene extends Phaser.Scene {
       }
     }
 
+    const combatLocked = Boolean(this.combatSystem?.isCombatInteractionLocked());
+    if (nearest && combatLocked) {
+      this.activeTarget = null;
+      this.blockedTarget = nearest;
+      this.promptText
+        .setText(i18n.t('world.interactCombatLockedPrompt'))
+        .setColor('#ff9b85')
+        .setPosition(Math.round(nearest.x), Math.round(nearest.promptY))
+        .setVisible(true);
+      return;
+    }
+
+    this.blockedTarget = null;
     this.activeTarget = nearest;
     if (nearest) {
       this.promptText
         .setText(i18n.t('world.interactPrompt', { action: nearest.getActionLabel() }))
+        .setColor('#f4c96b')
         .setPosition(Math.round(nearest.x), Math.round(nearest.promptY))
         .setVisible(true);
     } else {
@@ -577,7 +592,16 @@ export class DungeonScene extends Phaser.Scene {
   }
 
   _tryInteract() {
-    if (this.combatSystem?.isCombatInteractionLocked()) return;
+    if (this.combatSystem?.isCombatInteractionLocked()) {
+      if (this.blockedTarget) {
+        eventBus.emit(EVENTS.UI_TOAST, {
+          message: i18n.t('world.interactCombatLockedToast'),
+          tone: 'danger',
+          duration: 1800,
+        });
+      }
+      return;
+    }
     const t = this.activeTarget;
     if (!t) return;
 

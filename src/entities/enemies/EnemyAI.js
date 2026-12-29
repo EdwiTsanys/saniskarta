@@ -16,9 +16,14 @@ export class EnemyAI {
   reset() {
     this.state = 'idle';
     this.stateTimerMs = 800;
+    this.calmTimerMs = 0;
     this.patrolTarget = { x: this.enemy.spawnX, y: this.enemy.spawnY };
     this.aimAngle = 0;
     this._attackHitApplied = false;
+  }
+
+  setCalmTimer(ms = 3000) {
+    this.calmTimerMs = Math.max(this.calmTimerMs || 0, ms);
   }
 
   interruptToStagger() {
@@ -34,6 +39,23 @@ export class EnemyAI {
     const def = e.def;
     const body = e.physicsBody;
     if (!body) return;
+
+    if (this.calmTimerMs > 0) {
+      this.calmTimerMs = Math.max(0, this.calmTimerMs - deltaMs);
+    }
+
+    const playerSafe =
+      player.stats.isDead() ||
+      Boolean(combatSystem?.isPlayerRespawnProtected?.()) ||
+      this.calmTimerMs > 0;
+
+    if (playerSafe && this.state !== 'idle' && this.state !== 'patrol') {
+      this.state = 'idle';
+      this.stateTimerMs = 900;
+      e.telegraphGraphics.clear();
+      body.setVelocity(0, 0);
+      return;
+    }
 
     // Jika sedang Stagger, diam total hingga status berakhir
     if (e.statusEffects.isStaggered()) {
@@ -53,7 +75,7 @@ export class EnemyAI {
     if (this.state === 'idle') {
       body.setVelocity(0, 0);
       e.telegraphGraphics.clear();
-      if (distToPlayer <= def.aggroRange && !player.stats.isDead()) {
+      if (distToPlayer <= def.aggroRange && !playerSafe) {
         this.state = 'chase';
         return;
       }
@@ -73,7 +95,7 @@ export class EnemyAI {
 
     if (this.state === 'patrol') {
       e.telegraphGraphics.clear();
-      if (distToPlayer <= def.aggroRange && !player.stats.isDead()) {
+      if (distToPlayer <= def.aggroRange && !playerSafe) {
         this.state = 'chase';
         return;
       }
