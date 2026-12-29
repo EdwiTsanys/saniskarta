@@ -50,8 +50,13 @@ function applyCanvasFit() {
     container.style.width = `${vw}px`;
     container.style.height = `${vh}px`;
   } else {
-    container.style.width = '';
-    container.style.height = '';
+    const availW = Math.min(1280, Math.max(320, vw - 24));
+    const availH = Math.min(720, Math.max(180, vh - 24));
+    const fitScale = Math.min(availW / VIEWPORT.WIDTH, availH / VIEWPORT.HEIGHT);
+    const boxW = Math.max(1, Math.floor(VIEWPORT.WIDTH * fitScale));
+    const boxH = Math.max(1, Math.floor(VIEWPORT.HEIGHT * fitScale));
+    container.style.width = `${boxW + 4}px`;
+    container.style.height = `${boxH + 4}px`;
   }
 
   const cw = container.clientWidth || vw;

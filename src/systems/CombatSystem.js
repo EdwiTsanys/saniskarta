@@ -38,6 +38,7 @@ export class CombatSystem {
     this.chargeHoldMs = 0;
     this._wasAttackHeld = false;
     this.hitstopTimerMs = 0;
+    this._combatInteractLockMs = 0;
     this._isRespawning = false;
 
     this.projectiles = [];
@@ -65,9 +66,32 @@ export class CombatSystem {
     if (this.attackCooldownMs > 0) {
       this.attackCooldownMs = Math.max(0, this.attackCooldownMs - deltaMs);
     }
+    if (this._combatInteractLockMs > 0) {
+      this._combatInteractLockMs = Math.max(0, this._combatInteractLockMs - deltaMs);
+    }
 
     this._handlePlayerInputs(deltaMs);
     this._updateProjectiles(deltaMs);
+  }
+
+  /**
+   * Mencegah interaksi [E] (NPC, warung, peti, pintu, dll.) terpicu saat pemain sedang
+   * menyerang atau aktif bertarung melawan monster di dekatnya.
+   */
+  isCombatInteractionLocked() {
+    if (this._isRespawning) return true;
+    if (this._wasAttackHeld || this.chargeHoldMs > 0 || this.attackCooldownMs > 0) {
+      return true;
+    }
+    if (this._combatInteractLockMs > 0 && this.player && Array.isArray(this.enemies)) {
+      const hasNearbyAliveEnemy = this.enemies.some(
+        (e) =>
+          e?.isAlive?.() &&
+          Phaser.Math.Distance.Between(this.player.x, this.player.y, e.x, e.y) <= 150,
+      );
+      if (hasNearbyAliveEnemy) return true;
+    }
+    return false;
   }
 
   _handlePlayerInputs(deltaMs) {
@@ -173,6 +197,7 @@ export class CombatSystem {
     const dirVec = this.player.controller.getFacingVector();
     const derived = this.player.stats.derived;
 
+    this._combatInteractLockMs = 1800;
     this.player.visual.triggerWeaponSwing(facing, weapon.type, isCharged);
 
     if (isCharged) {
@@ -261,6 +286,7 @@ export class CombatSystem {
     }
 
     const { skill } = check;
+    this._combatInteractLockMs = 1800;
     this.player.stats.markSkillUsed(slotIndex, skill);
     const skillBonus = this.player.stats.derived.skillPower || 0;
     const dirVec = this.player.controller.getFacingVector();
@@ -423,6 +449,7 @@ export class CombatSystem {
   _damageEnemy(enemy, rawDamage, opts = {}) {
     const result = enemy.receiveDamage(rawDamage, opts);
     if (!result) return;
+    this._combatInteractLockMs = 1800;
 
     this.feedback.showHitSparks(
       enemy.x,
@@ -517,6 +544,7 @@ export class CombatSystem {
 
   resolveEnemyAttackOnPlayer({ damage, sourceX, sourceY, knockback = 120, statusEffect = null }) {
     if (this._isRespawning || this.player.stats.isDead()) return 'ignored';
+    this._combatInteractLockMs = 1500;
 
     if (this.player.controller.canTriggerPerfectDodge()) {
       this.player.controller.consumePerfectDodge();

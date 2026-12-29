@@ -295,7 +295,10 @@ export class WorldScene extends Phaser.Scene {
         this.combatSystem?.handlePlayerStatusTick(amount, statusType);
       });
 
-      if (this.player.input.isInteractJustPressed()) {
+      if (
+        this.player.input.isInteractJustPressed() &&
+        !this.combatSystem?.isCombatInteractionLocked()
+      ) {
         this.interactableManager?.tryInteract(this.player);
       }
 
@@ -314,7 +317,8 @@ export class WorldScene extends Phaser.Scene {
       this.lootDropManager.update(delta, this.player);
     }
     if (this.interactableManager && this.player) {
-      this.interactableManager.update(delta, this.player);
+      const combatLocked = Boolean(this.combatSystem?.isCombatInteractionLocked());
+      this.interactableManager.update(delta, this.player, combatLocked);
     }
     if (this.depthSortManager) {
       this.depthSortManager.update();

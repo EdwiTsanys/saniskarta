@@ -548,7 +548,7 @@ export class DungeonScene extends Phaser.Scene {
   }
 
   _updateInteractables() {
-    if (gameState.isAnyModalOpen()) {
+    if (gameState.isAnyModalOpen() || this.combatSystem?.isCombatInteractionLocked()) {
       this.promptText.setVisible(false);
       this.activeTarget = null;
       return;
@@ -577,6 +577,7 @@ export class DungeonScene extends Phaser.Scene {
   }
 
   _tryInteract() {
+    if (this.combatSystem?.isCombatInteractionLocked()) return;
     const t = this.activeTarget;
     if (!t) return;
 

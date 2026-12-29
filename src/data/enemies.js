@@ -229,11 +229,13 @@ export const ENEMY_DATABASE = {
 
 export const REGION_ENEMY_SPAWNS = {
   desa_awal: [
+    // Seluruh monster ditempatkan khusus di hutan pinggiran timur (seberang jembatan bambu)
+    // agar kawasan Rumah Pemain, Warung Desa, Pendopo, & NPC 100% aman dan nyaman.
     { enemyId: 'tainted_slime', x: 37.5 * 16, y: 21 * 16 },
     { enemyId: 'bramble_wisp', x: 39.5 * 16, y: 15.5 * 16 },
     { enemyId: 'wild_boar', x: 38.5 * 16, y: 26 * 16 },
-    { enemyId: 'wild_boar', x: 18.5 * 16, y: 6.5 * 16 },
-    { enemyId: 'tainted_slime', x: 25.5 * 16, y: 5.5 * 16 },
+    { enemyId: 'wild_boar', x: 37 * 16, y: 13 * 16 },
+    { enemyId: 'tainted_slime', x: 40 * 16, y: 24.5 * 16 },
   ],
   hutan_purba: [
     { enemyId: 'bramble_wisp', x: 14 * 16, y: 24 * 16 },

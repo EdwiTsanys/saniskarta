@@ -480,7 +480,7 @@ export class WorldInteractableManager {
     }
   }
 
-  update(deltaMs, player) {
+  update(deltaMs, player, combatLocked = false) {
     for (const item of this.items) {
       if (item.kind === 'gather' && item.respawnTimerMs > 0) {
         item.respawnTimerMs = Math.max(0, item.respawnTimerMs - deltaMs);
@@ -490,7 +490,7 @@ export class WorldInteractableManager {
       }
     }
 
-    if (gameState.isAnyModalOpen()) {
+    if (gameState.isAnyModalOpen() || combatLocked) {
       this.promptText.setVisible(false);
       this.activeTarget = null;
       return;
