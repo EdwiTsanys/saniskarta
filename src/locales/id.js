@@ -33,7 +33,9 @@ export const id = {
     phaseNoticeBody:
       'Jelajahi Desa Awal, Hutan Purba, Gua Tirta Purba, & Pesisir Selatan; tempa senjata, racik jamu, memancing, dan kembangkan rumahmu!',
     contactUsBtn: '✉ Hubungi Kami / Kirim Saran',
-    contactToast: 'Membuka Gmail ke {email} (alamat email ikut disalin)!',
+    contactToast: 'Membuka Gmail untuk mengirim saran & masukan!',
+    musicMutedToast: '🔇 Musik dibisukan.',
+    musicUnmutedToast: '🔊 Musik diaktifkan kembali.',
     newSaveCreated: 'Profil petualangan awal berhasil dibuat dan disimpan.',
     continueReady: 'Memasuki {region} sebagai {name}...',
     footerHint: 'Klik menu atau tekan ESC untuk membuka Pengaturan',

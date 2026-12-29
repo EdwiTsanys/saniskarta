@@ -106,25 +106,30 @@ export class TitleScene extends Phaser.Scene {
       onClick: () => eventBus.emit(EVENTS.UI_OPEN_SETTINGS, {}),
     });
 
-    // Tombol Hubungi Kami / Kirim Saran langsung ke Gmail pengembang
+    // Tombol Hubungi Kami / Kirim Saran (tanpa memajang alamat email di layar)
     this.btnContactUs = new PixelButton(this, {
       x: VIEWPORT.WIDTH - 148,
-      y: VIEWPORT.HEIGHT - 74,
+      y: VIEWPORT.HEIGHT - 64,
       width: 260,
-      height: 28,
+      height: 30,
       label: '',
       fontSize: '11px',
       variant: 'secondary',
       onClick: () => this._handleContactUs(),
     });
 
-    this.contactEmailText = this.add
-      .text(VIEWPORT.WIDTH - 148, VIEWPORT.HEIGHT - 52, 'raihanpati0106@gmail.com', {
-        fontFamily: 'Courier New, monospace',
-        fontSize: '10px',
-        color: '#4de1c1',
-      })
-      .setOrigin(0.5);
+    // Tombol Ikon Mute / Unmute Musik di pojok kanan atas (sejajar sebelah kiri tombol Fullscreen)
+    this._savedBgmVolume = gameState.settings?.bgmVolume > 0 ? gameState.settings.bgmVolume : 0.7;
+    this.btnMuteMusic = new PixelButton(this, {
+      x: VIEWPORT.WIDTH - 68,
+      y: 28,
+      width: 36,
+      height: 36,
+      label: '🔊',
+      fontSize: '16px',
+      variant: 'secondary',
+      onClick: () => this._toggleMuteMusic(),
+    });
 
     this.phaseBox = this.add.graphics();
     this.phaseBox.fillStyle(PALETTE.WOOD_DARK, 0.88);
@@ -164,6 +169,7 @@ export class TitleScene extends Phaser.Scene {
 
     this._unsubs = [
       eventBus.on(EVENTS.LANGUAGE_CHANGED, () => this._refreshTexts()),
+      eventBus.on(EVENTS.SETTINGS_CHANGED, () => this._refreshMuteIcon()),
       eventBus.on(EVENTS.SAVE_UPDATED, () => this._refreshTexts()),
       eventBus.on(EVENTS.SAVE_RESET, () => this._refreshTexts()),
     ];
@@ -265,6 +271,7 @@ export class TitleScene extends Phaser.Scene {
     this.btnNewGame.setLabel(i18n.t('title.newGame'));
     this.btnSettings.setLabel(i18n.t('title.settings'));
     this.btnContactUs.setLabel(i18n.t('title.contactUsBtn'));
+    this._refreshMuteIcon();
 
     this.phaseTitleText.setText(i18n.t('title.phaseNoticeTitle'));
     this.phaseBodyText.setText(i18n.t('title.phaseNoticeBody'));
@@ -292,6 +299,34 @@ export class TitleScene extends Phaser.Scene {
     });
   }
 
+  _refreshMuteIcon() {
+    if (!this.btnMuteMusic) return;
+    const isMuted = (gameState.settings?.bgmVolume ?? 0.7) <= 0.001;
+    this.btnMuteMusic
+      .setLabel(isMuted ? '🔇' : '🔊')
+      .setVariant(isMuted ? 'danger' : 'secondary');
+  }
+
+  _toggleMuteMusic() {
+    const curVol = gameState.settings?.bgmVolume ?? 0.7;
+    if (curVol > 0.001) {
+      this._savedBgmVolume = curVol;
+      gameState.updateSettings({ bgmVolume: 0 });
+      eventBus.emit(EVENTS.UI_TOAST, {
+        message: i18n.t('title.musicMutedToast'),
+        duration: 1600,
+      });
+    } else {
+      const restoreVol = this._savedBgmVolume > 0.05 ? this._savedBgmVolume : 0.7;
+      gameState.updateSettings({ bgmVolume: restoreVol });
+      eventBus.emit(EVENTS.UI_TOAST, {
+        message: i18n.t('title.musicUnmutedToast'),
+        duration: 1600,
+      });
+    }
+    this._refreshMuteIcon();
+  }
+
   _handleContactUs() {
     const email = 'raihanpati0106@gmail.com';
     const subject = encodeURIComponent('Saran & Masukan — SANISKARA');
@@ -303,14 +338,11 @@ export class TitleScene extends Phaser.Scene {
       if (!popup) {
         window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
       }
-      if (navigator?.clipboard?.writeText) {
-        navigator.clipboard.writeText(email).catch(() => {});
-      }
     }
 
     eventBus.emit(EVENTS.UI_TOAST, {
-      message: i18n.t('title.contactToast', { email }),
-      duration: 3200,
+      message: i18n.t('title.contactToast'),
+      duration: 2400,
     });
   }
 

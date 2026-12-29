@@ -33,7 +33,9 @@ export const en = {
     phaseNoticeBody:
       'Explore Starter Village, Ancient Forest, Tirta Cavern, & Southern Coast; forge gear, brew Jamu, fish, and upgrade your home!',
     contactUsBtn: '✉ Contact Us / Feedback',
-    contactToast: 'Opening Gmail to {email} (address copied to clipboard)!',
+    contactToast: 'Opening Gmail to send your feedback!',
+    musicMutedToast: '🔇 Music muted.',
+    musicUnmutedToast: '🔊 Music unmuted.',
     newSaveCreated: 'Starter adventure profile created and saved locally.',
     continueReady: 'Entering {region} as {name}...',
     footerHint: 'Click a menu item or press ESC to open Settings',
