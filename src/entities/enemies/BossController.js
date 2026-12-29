@@ -216,14 +216,29 @@ export class BossController {
 
     if (!this._alive) return;
 
-    // Aktivasi arena boss ketika pemain melangkah masuk ke Altar Utara
+    // Aktivasi arena boss ketika pemain melangkah masuk ke Altar Utara;
+    // jika pemain kabur keluar wilayah arena Boss, Boss berhenti mengejar,
+    // kembali ke altar asalnya, dan memulihkan HP dengan cepat!
+    const playerInBossArena =
+      player.y <= 12.6 * 16 &&
+      Phaser.Math.Distance.Between(player.x, player.y, this.spawnX, this.spawnY) <= 170;
+
     if (!this.engaged) {
-      if (player.y <= 12.2 * 16 && !player.stats.isDead()) {
+      if (playerInBossArena && !player.stats.isDead()) {
         this._engage();
       } else {
-        this.physicsBody.setVelocity(0, 0);
+        this._updateReturningAndRegen(deltaMs);
         return;
       }
+    } else if (!playerInBossArena) {
+      // Pemain kabur keluar arena Boss -> disengage, balik ke altar & pulih cepat!
+      this.engaged = false;
+      this.state = 'returning';
+      this.statusEffects.clearAll();
+      this.telegraphGraphics.clear();
+      eventBus.emit(EVENTS.BOSS_HUD_HIDE, {});
+      this._updateReturningAndRegen(deltaMs);
+      return;
     }
 
     if (player.stats.isDead()) {
@@ -311,6 +326,14 @@ export class BossController {
       }
     }
 
+    // Jaga agar Boss tidak pernah melampaui gerbang selatan arenanya sendiri
+    if (this.y > 11.4 * 16) {
+      this.physicsAnchor.setY(11.4 * 16);
+      if (this.physicsBody && this.physicsBody.velocity.y > 0) {
+        this.physicsBody.setVelocityY(0);
+      }
+    }
+
     this.container.setPosition(Math.round(this.x), Math.round(this.y + 10));
     if (Math.abs(this.physicsBody.velocity.x) > 5) {
       this.sprite.setFlipX(this.physicsBody.velocity.x > 0);
@@ -382,6 +405,38 @@ export class BossController {
           radius: 6,
           statusEffect: { type: STATUS_TYPES.NODA, durationMs: 5000 },
         });
+      }
+    }
+  }
+
+  _updateReturningAndRegen(deltaMs) {
+    const dt = deltaMs / 1000;
+    this.telegraphGraphics.clear();
+
+    // Kembali ke titik tengah altar Boss
+    const distHome = Phaser.Math.Distance.Between(this.x, this.y, this.spawnX, this.spawnY);
+    if (distHome > 6) {
+      const ang = Math.atan2(this.spawnY - this.y, this.spawnX - this.x);
+      const retSpeed = this.def.moveSpeed * 1.45;
+      this.physicsBody.setVelocity(Math.cos(ang) * retSpeed, Math.sin(ang) * retSpeed);
+      this.sprite.setFlipX(Math.cos(ang) > 0);
+    } else {
+      this.physicsBody.setVelocity(0, 0);
+      this.state = 'dormant';
+    }
+    this.container.setPosition(Math.round(this.x), Math.round(this.y + 10));
+
+    // Pulihkan HP Boss dengan CEPAT (~22% maxHp per detik) saat tidak di arena
+    if (this.hp < this.def.maxHp) {
+      this.hp = Math.min(this.def.maxHp, this.hp + this.def.maxHp * 0.22 * dt);
+      if (this.hp >= this.def.maxHp) {
+        this.hp = this.def.maxHp;
+        this.stagger = 0;
+        if (this.phase !== 1) {
+          this.phase = 1;
+          this.auraCircle.setFillStyle(PALETTE.NODA_VIOLET, 0.18).setScale(1);
+          this.sprite.clearTint();
+        }
       }
     }
   }

@@ -226,8 +226,9 @@ export class WorldInfoHUD {
   }
 
   _buildTopRightIconBar() {
-    // Ringkas & besar untuk jari HP: Tas [I], Tempa [K], Toggle Analog [HP], & Fullscreen [⛶]
-    const startX = VIEWPORT.WIDTH - 178;
+    // Ringkas & besar untuk jari HP: Tas [I], Tempa [K], Toggle Analog [HP]
+    // (Tombol Fullscreen [⛶] memakai tombol global di pojok kanan atas dalam #game-container agar tidak dobel!)
+    const startX = VIEWPORT.WIDTH - 196;
     const y = 30;
     const step = 48;
 
@@ -294,27 +295,6 @@ export class WorldInfoHUD {
           duration: 1800,
         });
       },
-    });
-
-    // 4. Tombol Fullscreen + Kunci Landscape di HP [⛶]
-    this.btnFullscreen = this._createIconButton({
-      x: startX + step * 3,
-      y,
-      size: 40,
-      badge: '⛶',
-      drawIcon: (g, cx, cy) => {
-        g.fillStyle(0xf3ead3, 1);
-        // 4 sudut layar penuh
-        g.fillRect(cx - 8, cy - 8, 6, 2);
-        g.fillRect(cx - 8, cy - 8, 2, 6);
-        g.fillRect(cx + 2, cy - 8, 6, 2);
-        g.fillRect(cx + 6, cy - 8, 2, 6);
-        g.fillRect(cx - 8, cy + 6, 6, 2);
-        g.fillRect(cx - 8, cy + 2, 2, 6);
-        g.fillRect(cx + 2, cy + 6, 6, 2);
-        g.fillRect(cx + 6, cy + 2, 2, 6);
-      },
-      onClick: () => this._toggleFullscreen(),
     });
 
     // Bar Waktu, Cuaca, & Mata Uang di bawah deretan ikon kanan atas
@@ -396,6 +376,20 @@ export class WorldInfoHUD {
       g.fillCircle(x + 18, y + 14, 3); // Gua Tirta Purba
       g.fillStyle(0x4de1c1, 1);
       g.fillCircle(x + 41, y + 39, 3); // Batu Prasasti
+    } else if (regionId === 'pesisir_selatan') {
+      // Pesisir Selatan: rumput utara, pantai pasir, laut biru selatan, dermaga kayu, & Watu Layar
+      g.fillStyle(0x4b8747, 0.94);
+      g.fillRect(x, y, w, 28);
+      g.fillStyle(0xd9b879, 0.96);
+      g.fillRect(x, y + 28, w, 22);
+      g.fillStyle(0x1a7396, 0.96);
+      g.fillRect(x, y + 48, w, h - 48);
+      g.fillStyle(0x8c5a34, 1);
+      g.fillRect(x + 24, y + 44, 8, 14); // Dermaga kayu
+      g.fillStyle(0x96a8ad, 1);
+      g.fillCircle(x + 68, y + 24, 4); // Monolit Watu Layar
+      g.fillStyle(0x4de1c1, 1);
+      g.fillCircle(x + 39, y + 27, 3); // Batu Prasasti Pesisir
     } else {
       // Desa Awal
       g.fillStyle(0x3b7840, 0.94);

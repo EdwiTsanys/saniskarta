@@ -50,19 +50,33 @@ export class EnemyAI {
       Boolean(combatSystem?.isPlayerRespawnProtected?.()) ||
       this.calmTimerMs > 0;
 
-    if (playerSafe && this.state !== 'idle' && this.state !== 'patrol') {
+    if (playerSafe && this.state !== 'idle' && this.state !== 'patrol' && this.state !== 'returning') {
       e.telegraphGraphics.clear();
       // Jika sedang di dekat Prasasti / pemain aman, monster cuek dan jalan pulang ke titik spawn
       const distHome = Phaser.Math.Distance.Between(e.x, e.y, e.spawnX, e.spawnY);
       if (distHome > 12) {
-        this.patrolTarget = { x: e.spawnX, y: e.spawnY };
-        this.state = 'patrol';
-        this.stateTimerMs = 2600;
+        this.state = 'returning';
       } else {
         this.state = 'idle';
         this.stateTimerMs = 900;
         body.setVelocity(0, 0);
       }
+      return;
+    }
+
+    // State 'returning': monster cuek, berjalan pulang ke wilayah spawnnya (tidak aggro sementara!)
+    if (this.state === 'returning') {
+      e.telegraphGraphics.clear();
+      const distHome = Phaser.Math.Distance.Between(e.x, e.y, e.spawnX, e.spawnY);
+      if (distHome <= 10) {
+        body.setVelocity(0, 0);
+        this.state = 'idle';
+        this.stateTimerMs = 1100;
+        return;
+      }
+      const angle = Math.atan2(e.spawnY - e.y, e.spawnX - e.x);
+      const retMult = def.isElite ? 1.45 : 1.15;
+      body.setVelocity(Math.cos(angle) * def.moveSpeed * retMult, Math.sin(angle) * def.moveSpeed * retMult);
       return;
     }
 
@@ -80,11 +94,13 @@ export class EnemyAI {
 
     const distToPlayer = Phaser.Math.Distance.Between(e.x, e.y, player.x, player.y);
     const distFromHome = Phaser.Math.Distance.Between(e.x, e.y, e.spawnX, e.spawnY);
+    const distPlayerFromHome = Phaser.Math.Distance.Between(player.x, player.y, e.spawnX, e.spawnY);
 
     if (this.state === 'idle') {
       body.setVelocity(0, 0);
       e.telegraphGraphics.clear();
-      if (distToPlayer <= def.aggroRange && !playerSafe) {
+      const playerInTerritory = distPlayerFromHome <= def.leashRange + 16;
+      if (distToPlayer <= def.aggroRange && playerInTerritory && !playerSafe) {
         this.state = 'chase';
         return;
       }
@@ -104,7 +120,8 @@ export class EnemyAI {
 
     if (this.state === 'patrol') {
       e.telegraphGraphics.clear();
-      if (distToPlayer <= def.aggroRange && !playerSafe) {
+      const playerInTerritory = distPlayerFromHome <= def.leashRange + 16;
+      if (distToPlayer <= def.aggroRange && playerInTerritory && !playerSafe) {
         this.state = 'chase';
         return;
       }
@@ -123,10 +140,17 @@ export class EnemyAI {
 
     if (this.state === 'chase') {
       e.telegraphGraphics.clear();
-      if (player.stats.isDead() || distFromHome > def.leashRange || distToPlayer > def.aggroRange * 1.65) {
-        this.patrolTarget = { x: e.spawnX, y: e.spawnY };
-        this.state = 'patrol';
-        this.stateTimerMs = 2200;
+      // Jika pemain kabur dari wilayah monster ATAU monster tidak diserang lagi cukup lama di luar jangkauan dekat -> cuek & pulang!
+      const neglectedLong =
+        (e._timeSinceDamagedMs ?? 0) >= (def.isElite ? 6000 : 7000) &&
+        distToPlayer > def.attackRange + 32;
+      const escapedTerritory =
+        distFromHome > def.leashRange ||
+        distPlayerFromHome > def.leashRange + 26 ||
+        distToPlayer > def.aggroRange * 1.55;
+
+      if (player.stats.isDead() || escapedTerritory || neglectedLong) {
+        this.state = 'returning';
         return;
       }
 

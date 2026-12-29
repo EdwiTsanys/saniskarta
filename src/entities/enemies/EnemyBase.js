@@ -36,6 +36,7 @@ export class EnemyBase {
     this._respawnTimerMs = 0;
     this._knockbackTimerMs = 0;
     this._knockbackVel = { x: 0, y: 0 };
+    this._timeSinceDamagedMs = 99999;
 
     this.statusEffects = new StatusEffectSystem();
 
@@ -94,6 +95,11 @@ export class EnemyBase {
     const mult = this.statusEffects.getDamageTakenMultiplier();
     const damage = Math.max(1, Math.round(rawAmount * mult));
     this.hp = Math.max(0, this.hp - damage);
+    this._timeSinceDamagedMs = 0;
+    // Jika sedang berjalan pulang/idle lalu diserang lagi, langsung waspada kembali
+    if (this.ai && (this.ai.state === 'idle' || this.ai.state === 'patrol')) {
+      this.ai.state = 'chase';
+    }
 
     // Flash putih saat kena pukul
     this.sprite.setTint(0xffffff);
@@ -148,6 +154,7 @@ export class EnemyBase {
     this.stagger = 0;
     this.statusEffects.clearAll();
     this._knockbackTimerMs = 0;
+    this._timeSinceDamagedMs = 99999;
     this.physicsAnchor.setPosition(this.spawnX, this.spawnY);
     if (this.physicsBody) {
       this.physicsBody.enable = true;
@@ -172,6 +179,7 @@ export class EnemyBase {
     this.statusEffects.update(deltaMs, (amount, statusType) => {
       if (!this._alive) return;
       this.hp = Math.max(0, this.hp - amount);
+      this._timeSinceDamagedMs = 0;
       combatSystem.feedback.showFloatingText(this.x, this.y - 20, `${amount}`, {
         color: statusType === STATUS_TYPES.BURN ? '#f27d3b' : '#67d156',
         fontSize: '9px',
@@ -182,6 +190,8 @@ export class EnemyBase {
     });
 
     if (!this._alive) return;
+
+    this._timeSinceDamagedMs += deltaMs;
 
     // Stagger decay pelan saat tidak diganggu
     if (this.stagger > 0 && !this.statusEffects.isStaggered()) {
@@ -194,6 +204,24 @@ export class EnemyBase {
       this.telegraphGraphics.clear();
     } else {
       this.ai.update(deltaMs, player, combatSystem);
+    }
+
+    // Regenerasi HP otomatis saat monster cuek / pulang ke wilayahnya & tidak diserang:
+    // - Mini-Boss / Elite (isElite): pulih CEPAT (~18% maxHp/detik, mirip Boss)
+    // - Monster biasa: pulih PELAN (~4.5% maxHp/detik) setelah ~4.5 detik tidak diserang
+    const isDisengaged =
+      this.ai.state === 'returning' ||
+      this.ai.state === 'idle' ||
+      this.ai.state === 'patrol';
+    if (this.hp < this.def.maxHp && isDisengaged) {
+      const dt = deltaMs / 1000;
+      if (this.def.isElite) {
+        if (this.ai.state === 'returning' || this._timeSinceDamagedMs >= 1800) {
+          this.hp = Math.min(this.def.maxHp, this.hp + this.def.maxHp * 0.18 * dt);
+        }
+      } else if (this._timeSinceDamagedMs >= 4500) {
+        this.hp = Math.min(this.def.maxHp, this.hp + this.def.maxHp * 0.045 * dt);
+      }
     }
 
     // Sinkronkan posisi visual & getaran ringan saat Stagger
