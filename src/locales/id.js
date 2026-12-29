@@ -31,7 +31,9 @@ export const id = {
     saveInfoExists: 'Data tersimpan: {name} • Lv.{level} • {region}',
     phaseNoticeTitle: 'SANISKARA — Edisi Petualangan Nusantara',
     phaseNoticeBody:
-      'Jelajahi Desa Awal, Hutan Purba, & Gua Tirta Purba; tempa senjata, racik jamu, memancing, dan hias rumahmu di Desktop maupun HP!',
+      'Jelajahi Desa Awal, Hutan Purba, Gua Tirta Purba, & Pesisir Selatan; tempa senjata, racik jamu, memancing, dan kembangkan rumahmu!',
+    contactUsBtn: '✉ Hubungi Kami / Kirim Saran',
+    contactToast: 'Membuka Gmail ke {email} (alamat email ikut disalin)!',
     newSaveCreated: 'Profil petualangan awal berhasil dibuat dan disimpan.',
     continueReady: 'Memasuki {region} sebagai {name}...',
     footerHint: 'Klik menu atau tekan ESC untuk membuka Pengaturan',

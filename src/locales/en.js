@@ -31,7 +31,9 @@ export const en = {
     saveInfoExists: 'Saved profile: {name} • Lv.{level} • {region}',
     phaseNoticeTitle: 'SANISKARA — Nusantara Adventure Edition',
     phaseNoticeBody:
-      'Explore Starter Village, Ancient Forest, & Tirta Cavern; forge gear, brew Jamu, fish rivers, and decorate your home on Desktop or Mobile!',
+      'Explore Starter Village, Ancient Forest, Tirta Cavern, & Southern Coast; forge gear, brew Jamu, fish, and upgrade your home!',
+    contactUsBtn: '✉ Contact Us / Feedback',
+    contactToast: 'Opening Gmail to {email} (address copied to clipboard)!',
     newSaveCreated: 'Starter adventure profile created and saved locally.',
     continueReady: 'Entering {region} as {name}...',
     footerHint: 'Click a menu item or press ESC to open Settings',
