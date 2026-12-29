@@ -311,14 +311,14 @@ export class TitleScene extends Phaser.Scene {
     const curVol = gameState.settings?.bgmVolume ?? 0.7;
     if (curVol > 0.001) {
       this._savedBgmVolume = curVol;
-      gameState.updateSettings({ bgmVolume: 0 });
+      gameState.updateAudio({ bgmVolume: 0 });
       eventBus.emit(EVENTS.UI_TOAST, {
         message: i18n.t('title.musicMutedToast'),
         duration: 1600,
       });
     } else {
       const restoreVol = this._savedBgmVolume > 0.05 ? this._savedBgmVolume : 0.7;
-      gameState.updateSettings({ bgmVolume: restoreVol });
+      gameState.updateAudio({ bgmVolume: restoreVol });
       eventBus.emit(EVENTS.UI_TOAST, {
         message: i18n.t('title.musicUnmutedToast'),
         duration: 1600,

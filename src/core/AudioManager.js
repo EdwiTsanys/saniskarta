@@ -518,7 +518,13 @@ class AudioManager {
     const bgmVol = gameState.settings?.bgmVolume ?? 0.7;
     if (this._bgmMaster && this._ctx) {
       try {
-        this._bgmMaster.gain.setTargetAtTime(bgmVol, this._ctx.currentTime, 0.08);
+        const now = this._ctx.currentTime;
+        this._bgmMaster.gain.cancelScheduledValues(now);
+        if (bgmVol <= 0.001) {
+          this._bgmMaster.gain.setValueAtTime(0, now);
+        } else {
+          this._bgmMaster.gain.setTargetAtTime(bgmVol, now, 0.05);
+        }
       } catch {
         // Abaikan
       }
